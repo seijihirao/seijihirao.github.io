@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Entre no jogo · Fla & Seiji</title>
+  <link rel="stylesheet" href="../shared/games.css">
+</head>
+<body>
+  <div class="screen-wrap" style="grid-template-rows:1fr auto">
+    <div style="display:grid;grid-template-columns:1fr auto;gap:6vw;align-items:center;padding:0 4vw">
+      <div>
+        <div class="script" style="font-size:16vh;color:var(--rose-deep);line-height:1">Vamos jogar!</div>
+        <div class="serif" style="font-size:4.5vh;margin-top:2vh">1. Aponte a câmera do celular para o código</div>
+        <div class="serif" style="font-size:4.5vh;margin-top:1vh">2. Digite seu nome</div>
+        <div class="serif" style="font-size:4.5vh;margin-top:1vh">3. Guarde o seu código de 5 letras 💕</div>
+        <div class="muted" id="url" style="font-size:3vh;margin-top:4vh;font-weight:800"></div>
+      </div>
+      <div class="qr-box" id="qr" style="padding:3vh;border-radius:4vh"></div>
+    </div>
+    <div class="screen-bottom"><span><span class="kbd">Esc</span> voltar · <span class="kbd">F</span> tela cheia</span><span class="script" style="font-size:4vh;color:var(--rose-deep)">Fla & Seiji</span></div>
+  </div>
+  <script type="module">
+    import { $ } from '../shared/core.js';
+    import { screenSetup, renderQr, joinUrl } from './screen.js';
+    screenSetup();
+    $('#url').textContent = joinUrl().replace(/^https?:\/\//, '');
+    renderQr($('#qr'), Math.round(window.innerHeight * 0.62));
+  </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Telão · Fla & Seiji</title>
+  <link rel="stylesheet" href="../shared/games.css">
+</head>
+<body>
+  <main class="wrap" style="max-width:1100px">
+    <h1 class="title">Telão dos Jogos</h1>
+    <p class="subtitle">Abra no computador ligado ao telão · <span class="kbd">F</span> tela cheia · <span class="kbd">Esc</span> volta aqui</p>
+
+    <section id="lock" class="card stack hidden" style="max-width:420px;margin:0 auto">
+      <h2 class="serif" style="margin:0">🔒 Senha dos noivos</h2>
+      <form id="lock-form" style="display:flex;gap:8px">
+        <input id="pin" class="field code-field" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+        <button class="btn" type="submit">Entrar</button>
+      </form>
+      <div id="lock-err" class="hidden" style="color:var(--bad);font-weight:700">Senha errada</div>
+    </section>
+
+    <section id="panel" class="hidden" style="display:grid;gap:22px">
+      <div class="card" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+        <div class="qr-box" id="qr"></div>
+        <div style="flex:1;min-width:240px" class="stack">
+          <div class="serif" style="font-size:26px;font-weight:700">Convidados entram por aqui</div>
+          <div class="muted" id="join-url" style="font-size:18px;word-break:break-all"></div>
+          <a class="btn gold" href="entrar.html">📺 Mostrar QR no telão</a>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <a class="game-tile" href="bingo.html"><span class="game-emoji">🎱</span><div><h3>Bingo</h3><p>Sorteio com roleta + conferência da cartela pelo código</p></div></a>
+        <a class="game-tile" href="quiz.html"><span class="game-emoji">❓</span><div><h3>Quiz do Casal</h3><p>Perguntas com cronômetro e código de gabarito no final</p></div></a>
+        <a class="game-tile" href="flaouseiji.html"><span class="game-emoji">🙋</span><div><h3>Fla ou Seiji?</h3><p>Pergunta, contagem 3-2-1 e revelação</p></div></a>
+        <a class="game-tile" href="stop.html"><span class="game-emoji">✋</span><div><h3>Stop</h3><p>Sorteio da letra, categorias e cronômetro</p></div></a>
+        <a class="game-tile" href="linha.html"><span class="game-emoji">🧭</span><div><h3>Linha do Tempo</h3><p>Revela a nossa história passo a passo</p></div></a>
+        <a class="game-tile" href="roleta.html"><span class="game-emoji">🎡</span><div><h3>Roleta de Convidados</h3><p>Sorteia alguém da lista para as dinâmicas</p></div></a>
+      </div>
+
+      <div class="card stack">
+        <h2 class="serif" style="margin:0">✅ Conferir comprovante</h2>
+        <p class="muted" style="margin:0">Para Quiz, Linha do Tempo e Stop: o celular mostra pontuação + código. Digite aqui para ver se bate. (Bingo é conferido na tela do Bingo.)</p>
+        <form id="verify" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end">
+          <select id="v-game" class="field"></select>
+          <input id="v-id" class="field code-field" placeholder="CÓDIGO DA PESSOA" maxlength="5" autocomplete="off">
+          <input id="v-score" class="field" placeholder="Pontuação (ex.: 12 ou 10 · 47s)" autocomplete="off">
+          <input id="v-code" class="field code-field" placeholder="COMPROVANTE" maxlength="4" autocomplete="off">
+          <button class="btn" type="submit">Conferir</button>
+        </form>
+        <div id="v-out" class="verdict" style="font-size:28px"></div>
+      </div>
+
+      <p class="center"><button class="btn ghost small" id="logout">Trancar este computador</button></p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { store, adminOk, $, h, sfx, normalizeId } from '../shared/core.js';
+    import { ADMIN_PIN } from '../shared/data.js';
+    import { proof, PROOF_GAMES } from '../shared/logic.js';
+    import { renderQr, joinUrl } from './screen.js';
+
+    const next = new URLSearchParams(location.search).get('next');
+
+    function show() {
+      const ok = adminOk();
+      $('#lock').classList.toggle('hidden', ok);
+      $('#panel').classList.toggle('hidden', !ok);
+      if (ok) {
+        $('#join-url').textContent = joinUrl();
+        renderQr($('#qr'), 200);
+      } else $('#pin').focus();
+    }
+
+    $('#lock-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if ($('#pin').value.trim() === ADMIN_PIN) {
+        store.set('admin-ok', true);
+        if (next && /^[a-z]+\.html$/.test(next)) { location.href = next; return; }
+        show();
+      } else { $('#lock-err').classList.remove('hidden'); sfx.buzz(); }
+    });
+
+    $('#v-game').append(...Object.entries(PROOF_GAMES).map(([k, v]) => h('option', { value: k }, v)));
+    $('#verify').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ok = proof($('#v-game').value, $('#v-id').value, $('#v-score').value) === normalizeId($('#v-code').value);
+      const out = $('#v-out');
+      out.className = 'verdict ' + (ok ? 'ok' : 'no');
+      out.textContent = ok ? '✓ Comprovante válido!' : '✗ Não confere — confira código e pontuação';
+      ok ? sfx.ding() : sfx.buzz();
+    });
+
+    $('#logout').addEventListener('click', () => { store.del('admin-ok'); show(); });
+
+    show();
+  </script>
+</body>
+</html>

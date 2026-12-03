@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Roleta · Telão</title>
+  <link rel="stylesheet" href="../shared/games.css">
+</head>
+<body>
+  <div class="screen-wrap">
+    <div class="screen-top">
+      <h1>Roleta de Convidados</h1>
+      <div class="meta" id="info"></div>
+    </div>
+
+    <div class="wheel-stage">
+      <div class="wheel-box">
+        <canvas id="wheel" width="1200" height="1200"></canvas>
+        <div class="wheel-pointer">◀</div>
+      </div>
+      <div class="panel" style="display:flex;flex-direction:column;gap:2vh;min-height:0">
+        <div class="serif" style="font-size:3vh;font-weight:700">Já sorteados</div>
+        <ol id="history" style="margin:0;padding-left:1.5em;font-size:2.4vh;font-weight:700;overflow:auto;flex:1"></ol>
+      </div>
+    </div>
+
+    <div class="screen-bottom">
+      <div class="controls">
+        <button class="btn" id="spin">🎡 Girar <span class="kbd">espaço</span></button>
+        <button class="btn ghost small" id="edit">Editar nomes <span class="kbd">E</span></button>
+        <label class="btn ghost small" style="gap:6px"><input type="checkbox" id="remove"> tirar quem já saiu</label>
+      </div>
+      <span><span class="kbd">Esc</span> painel</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { store, h, $, sfx, confetti, onKey } from '../shared/core.js';
+    import { screenSetup, modal } from './screen.js';
+
+    screenSetup();
+    const KEY = 'admin-roleta';
+    const state = store.get(KEY, { names: [], history: [], removeWinners: true });
+    const save = () => store.set(KEY, state);
+    const COLORS = ['#c2577a', '#3f6f8f', '#c9a15b', '#7f9e83', '#e39ab3', '#8f3555', '#6d97b3', '#b5895a'];
+    const canvas = $('#wheel');
+    const g = canvas.getContext('2d');
+    let angle = 0, spinning = false;
+
+    // O último sorteado continua na roleta até o próximo giro (para não "pular" na tela)
+    const pool = (forSpin = false) => {
+      if (!state.removeWinners) return state.names;
+      const out = forSpin ? state.history : state.history.slice(0, -1);
+      return state.names.filter((n) => !out.includes(n));
+    };
+
+    function draw(names = pool()) {
+      const W = canvas.width, R = W / 2 - 10;
+      g.clearRect(0, 0, W, W);
+      g.save(); g.translate(W / 2, W / 2); g.rotate(angle);
+      if (!names.length) {
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#7a6168'; g.font = '700 48px Nunito, sans-serif'; g.textAlign = 'center';
+        g.rotate(-angle); g.fillText('Clique em “Editar nomes”', 0, 0);
+      } else {
+        const slice = (Math.PI * 2) / names.length;
+        const fontSize = Math.max(14, Math.min(54, 900 / names.length + 10));
+        names.forEach((n, i) => {
+          g.beginPath(); g.moveTo(0, 0);
+          g.arc(0, 0, R, i * slice, (i + 1) * slice);
+          g.fillStyle = COLORS[i % COLORS.length]; g.fill();
+          g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke();
+          g.save(); g.rotate(i * slice + slice / 2);
+          g.fillStyle = '#fff'; g.font = `800 ${fontSize}px Nunito, sans-serif`; g.textAlign = 'right'; g.textBaseline = 'middle';
+          g.fillText(n.length > 22 ? n.slice(0, 21) + '…' : n, R - 24, 0);
+          g.restore();
+        });
+      }
+      g.restore();
+      g.beginPath(); g.arc(W / 2, W / 2, 70, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+      g.font = '96px "Great Vibes", cursive'; g.fillStyle = '#8f3555'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('F&S', W / 2, W / 2 + 6);
+    }
+
+    function render() {
+      $('#info').textContent = `${pool().length} na roleta · ${state.names.length} convidados`;
+      $('#history').replaceChildren(...state.history.map((n) => h('li', {}, n)));
+      $('#remove').checked = state.removeWinners;
+      draw();
+    }
+
+    function spin() {
+      if (spinning) return;
+      const before = pool().length;
+      const names = pool(true);
+      if (!names.length) return;
+      spinning = true;
+      if (names.length !== before) { angle = 0; draw(names); }
+      const slice = (Math.PI * 2) / names.length;
+      const win = Math.floor(Math.random() * names.length);
+      // o ponteiro fica à direita (ângulo 0): centro da fatia vencedora para 0
+      const target = -(win * slice + slice / 2) + (Math.random() - 0.5) * slice * 0.6;
+      const start = angle;
+      const TAU = Math.PI * 2;
+      const delta = (((target - start) % TAU) + TAU) % TAU; // quanto falta para alinhar
+      const end = start + delta + TAU * (6 + Math.floor(Math.random() * 3));
+      const dur = 6000; const t0 = performance.now();
+      let lastSlice = -1;
+      const frame = (now) => {
+        const t = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - t, 4);
+        angle = start + (end - start) * e;
+        const s = Math.floor(((-angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / slice);
+        if (s !== lastSlice) { sfx.tick(); lastSlice = s; }
+        draw(names);
+        if (t < 1) requestAnimationFrame(frame);
+        else {
+          spinning = false;
+          const name = names[win];
+          state.history.push(name); save();
+          sfx.fanfare(); confetti({ big: true });
+          const m = modal(h('div', { class: 'center' },
+            h('div', { class: 'muted serif', style: { fontSize: '4vh' } }, 'E quem vai é…'),
+            h('div', { class: 'winner-name' }, name),
+            h('button', { class: 'btn', onclick: () => m.close() }, 'Fechar')));
+          render();
+        }
+      };
+      requestAnimationFrame(frame);
+    }
+
+    function edit() {
+      const ta = h('textarea', { class: 'field', rows: 16, style: { width: '50vw', fontSize: '2.2vh' }, placeholder: 'Um nome por linha' });
+      ta.value = state.names.join('\n');
+      const m = modal(
+        h('div', { class: 'serif', style: { fontSize: '3.5vh', fontWeight: 700, marginBottom: '1.5vh' } }, 'Convidados (um por linha)'),
+        ta,
+        h('div', { style: { display: 'flex', gap: '1vw', marginTop: '1.5vh' } },
+          h('button', { class: 'btn', onclick: () => {
+            state.names = [...new Set(ta.value.split('\n').map((s) => s.trim()).filter(Boolean))];
+            save(); render(); m.close();
+          } }, 'Salvar'),
+          h('button', { class: 'btn ghost', onclick: () => { state.history = []; save(); render(); } }, 'Limpar sorteados')));
+      setTimeout(() => ta.focus(), 30);
+    }
+
+    $('#spin').addEventListener('click', spin);
+    $('#edit').addEventListener('click', edit);
+    $('#remove').addEventListener('change', (e) => { state.removeWinners = e.target.checked; save(); render(); });
+    onKey({ ' ': spin, e: edit });
+    document.fonts?.ready.then(draw);
+    render();
+  </script>
+</body>
+</html>

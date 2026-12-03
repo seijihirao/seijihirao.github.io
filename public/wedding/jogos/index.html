@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf6ef">
+  <title>Jogos · Fla & Seiji</title>
+  <link rel="stylesheet" href="shared/games.css">
+</head>
+<body>
+  <main class="wrap">
+    <img class="monogram" src="../assets/monograma-iniciais.png" alt="" onerror="this.remove()">
+    <h1 class="title">Fla & Seiji</h1>
+    <p class="subtitle">Jogos do pré-casamento</p>
+
+    <!-- Cadastro -->
+    <section id="join" class="card stack hidden">
+      <h2 class="serif" style="margin:0">Quem é você? 💌</h2>
+      <p class="muted" style="margin:0">Digite seu nome para entrar nos jogos. Ele fica salvo só neste celular.</p>
+      <form id="join-form" class="stack">
+        <input id="name" class="field" autocomplete="name" placeholder="Seu nome (como te chamam)" maxlength="40" required>
+        <button class="btn block" type="submit">Entrar na festa</button>
+      </form>
+    </section>
+
+    <!-- Hub -->
+    <section id="hub" class="hidden">
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px">
+        <div>
+          <div class="muted" style="font-size:13px;font-weight:700">Olá,</div>
+          <div class="serif" id="hello" style="font-size:22px;font-weight:700"></div>
+          <button id="rename" class="back" style="background:none;border:0;padding:0;font-size:13px">trocar nome</button>
+        </div>
+        <div class="center">
+          <div class="muted" style="font-size:12px;font-weight:700">SEU CÓDIGO</div>
+          <div id="pid" class="badge-id" style="font-size:22px;padding:6px 14px;display:inline-block;margin-top:4px"></div>
+        </div>
+      </div>
+
+      <div class="games">
+        <a class="game-tile" href="bingo.html">
+          <span class="game-emoji">🎱</span>
+          <div><h3>Bingo da Nossa História</h3><p>Sua cartela é única. Marque os momentos que saírem no telão.</p></div>
+          <span class="game-arrow">›</span>
+        </a>
+        <a class="game-tile" href="quiz.html">
+          <span class="game-emoji">❓</span>
+          <div><h3>Quiz do Casal</h3><p>Quanto você sabe sobre a Fla e o Seiji?</p></div>
+          <span class="game-arrow">›</span>
+        </a>
+        <a class="game-tile" href="flaouseiji.html">
+          <span class="game-emoji">🙋</span>
+          <div><h3>Fla ou Seiji?</h3><p>Seu celular vira plaquinha. Levante quando o telão mandar!</p></div>
+          <span class="game-arrow">›</span>
+        </a>
+        <a class="game-tile" href="stop.html">
+          <span class="game-emoji">✋</span>
+          <div><h3>Stop do Casamento</h3><p>Letra sorteada no telão, categorias da nossa história.</p></div>
+          <span class="game-arrow">›</span>
+        </a>
+        <a class="game-tile" href="linha.html">
+          <span class="game-emoji">🧭</span>
+          <div><h3>Linha do Tempo</h3><p>Coloque a nossa história em ordem. Quem acerta mais rápido?</p></div>
+          <span class="game-arrow">›</span>
+        </a>
+      </div>
+
+      <p class="center muted" style="font-size:13px;margin-top:24px">
+        Tudo fica salvo neste aparelho. Não limpe o navegador nem troque de celular durante a festa 💕
+      </p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { getPlayer, createPlayer, renamePlayer, $ } from './shared/core.js';
+
+    const params = new URLSearchParams(location.search);
+    const next = params.get('next');
+
+    function show() {
+      const p = getPlayer();
+      $('#join').classList.toggle('hidden', !!p);
+      $('#hub').classList.toggle('hidden', !p);
+      if (p) {
+        $('#hello').textContent = p.name;
+        $('#pid').textContent = p.id;
+      } else {
+        $('#name').focus();
+      }
+    }
+
+    $('#join-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('#name').value.trim();
+      if (!name) return;
+      if (getPlayer()) renamePlayer(name); else createPlayer(name);
+      if (next && /^[a-z]+\.html$/.test(next)) { location.href = next; return; }
+      show();
+    });
+
+    $('#rename').addEventListener('click', () => {
+      $('#name').value = getPlayer()?.name || '';
+      $('#join').classList.remove('hidden');
+      $('#hub').classList.add('hidden');
+      $('#name').focus();
+    });
+
+    show();
+  </script>
+</body>
+</html>

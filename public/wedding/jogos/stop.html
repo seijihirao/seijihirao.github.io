@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf6ef">
+  <title>Stop · Fla & Seiji</title>
+  <link rel="stylesheet" href="shared/games.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar"><a class="back" href="./">‹ Jogos</a><span id="badge"></span></div>
+    <h1 class="title" style="font-size:50px">Stop!</h1>
+
+    <!-- 1. escolher a letra -->
+    <section id="pick" class="stack hidden">
+      <p class="subtitle" style="margin:0">Toque na letra que saiu no telão</p>
+      <div class="letters" id="letters"></div>
+    </section>
+
+    <!-- 2. jogar -->
+    <section id="play" class="stack hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="stop-letter" id="play-letter" style="font-size:64px"></div>
+        <span class="timer-pill" id="timer"></span>
+      </div>
+      <form id="play-form" class="card stack"></form>
+      <button class="btn block" id="stop-btn" style="font-size:22px">✋ STOP!</button>
+      <p class="center muted" style="font-size:13px">Aperte quando o telão gritar STOP (ou quando terminar).</p>
+    </section>
+
+    <!-- 3. pontuar -->
+    <section id="score" class="stack hidden">
+      <p class="subtitle" style="margin:0">Hora de conferir com a sua mesa!<br><small>10 = só você escreveu · 5 = alguém repetiu · 0 = não vale</small></p>
+      <div class="card stack" id="score-list"></div>
+      <button class="btn block sage" id="save-round">Salvar rodada</button>
+    </section>
+
+    <!-- total -->
+    <section class="stack" style="margin-top:18px">
+      <div class="proof stack">
+        <div class="muted" style="font-weight:800">TOTAL</div>
+        <div class="big" id="total">0</div>
+        <div class="muted" id="rounds-info" style="font-size:14px"></div>
+        <div class="code" id="proof"></div>
+        <div style="font-weight:700" id="proof-who"></div>
+      </div>
+      <button class="btn ghost small block" id="reset">Zerar meu Stop</button>
+    </section>
+  </main>
+
+  <script type="module">
+    import { requirePlayer, playerBadge, store, h, $, sfx, vibrate } from './shared/core.js';
+    import { proof } from './shared/logic.js';
+    import { STOP_CATEGORIES, STOP_LETTERS, STOP_SECONDS } from './shared/data.js';
+
+    const player = requirePlayer();
+    $('#badge').append(playerBadge(player));
+    const KEY = 'stop:' + player.id;
+    const state = store.get(KEY, { rounds: [], current: null });
+    const save = () => store.set(KEY, state);
+    let tick;
+
+    const strip = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toUpperCase();
+
+    function total() { return state.rounds.reduce((s, r) => s + r.points, 0); }
+
+    function render() {
+      const cur = state.current;
+      $('#pick').classList.toggle('hidden', !!cur);
+      $('#play').classList.toggle('hidden', !cur || cur.phase !== 'play');
+      $('#score').classList.toggle('hidden', !cur || cur.phase !== 'score');
+      clearInterval(tick);
+
+      if (!cur) {
+        const used = new Set(state.rounds.map((r) => r.letter));
+        $('#letters').replaceChildren(...STOP_LETTERS.map((L) =>
+          h('button', { style: used.has(L) ? { opacity: .35 } : null, onclick: () => start(L) }, L)));
+      } else if (cur.phase === 'play') {
+        $('#play-letter').textContent = cur.letter;
+        const form = $('#play-form');
+        if (form.dataset.letter !== cur.letter) {
+          form.dataset.letter = cur.letter;
+          form.replaceChildren(...STOP_CATEGORIES.map((cat, i) => h('div', { class: 'stop-row' },
+            h('label', { for: 'c' + i }, cat),
+            h('input', {
+              id: 'c' + i, class: 'field', autocomplete: 'off', autocapitalize: 'words', placeholder: cur.letter + '…',
+              value: cur.answers[i] || '', oninput: (e) => { cur.answers[i] = e.target.value; save(); },
+            }))));
+        }
+        const upd = () => {
+          const left = Math.max(0, STOP_SECONDS - Math.floor((Date.now() - cur.startedAt) / 1000));
+          $('#timer').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+          if (left === 0) { clearInterval(tick); $('#timer').textContent = 'tempo!'; }
+        };
+        upd(); tick = setInterval(upd, 1000);
+      } else {
+        $('#score-list').replaceChildren(...STOP_CATEGORIES.map((cat, i) => {
+          const ans = (cur.answers[i] || '').trim();
+          return h('div', { class: 'stop-row' },
+            h('label', {}, cat),
+            h('div', { style: { fontWeight: 800, fontSize: '18px', color: ans ? 'var(--ink)' : 'var(--ink-soft)' } }, ans || '—'),
+            ans ? h('div', { class: 'score-pick' }, ...[10, 5, 0].map((v) =>
+              h('button', { class: cur.scores[i] === v ? 'on' : '', onclick: () => { cur.scores[i] = v; save(); render(); } }, v))) : null);
+        }));
+      }
+
+      $('#total').textContent = total();
+      $('#rounds-info').textContent = state.rounds.length
+        ? `${state.rounds.length} rodada(s): ${state.rounds.map((r) => `${r.letter} ${r.points}`).join(' · ')}`
+        : 'Nenhuma rodada ainda';
+      $('#proof').textContent = state.rounds.length ? proof('stop', player.id, total()) : '';
+      $('#proof-who').textContent = state.rounds.length ? `${player.name} · ${player.id}` : '';
+    }
+
+    function start(letter) {
+      if (state.rounds.some((r) => r.letter === letter) && !confirmAgain(letter)) return;
+      state.current = { letter, startedAt: Date.now(), answers: {}, scores: {}, phase: 'play' };
+      save(); sfx.go(); vibrate(30); render();
+      setTimeout(() => $('#c0')?.focus(), 50);
+    }
+
+    // Letra repetida: precisa tocar duas vezes
+    let pending;
+    function confirmAgain(letter) {
+      if (pending === letter) { pending = null; return true; }
+      pending = letter; setTimeout(() => { pending = null; }, 2500);
+      vibrate(60);
+      return false;
+    }
+
+    $('#stop-btn').addEventListener('click', () => {
+      const cur = state.current;
+      cur.phase = 'score';
+      // sugestão: começa com a letra certa = 10, senão 0
+      STOP_CATEGORIES.forEach((_, i) => {
+        const a = strip(cur.answers[i] || '');
+        if (a) cur.scores[i] = a.startsWith(cur.letter) ? 10 : 0;
+      });
+      save(); sfx.buzz(); vibrate([100, 50, 100]); render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    $('#save-round').addEventListener('click', () => {
+      const cur = state.current;
+      const points = Object.values(cur.scores).reduce((a, b) => a + b, 0);
+      state.rounds.push({ letter: cur.letter, points, answers: cur.answers });
+      state.current = null;
+      save(); sfx.ding(); render();
+    });
+
+    let armed;
+    $('#reset').addEventListener('click', (e) => {
+      if (!armed) {
+        e.target.textContent = 'Toque de novo para zerar';
+        armed = setTimeout(() => { armed = null; e.target.textContent = 'Zerar meu Stop'; }, 3000);
+        return;
+      }
+      clearTimeout(armed); armed = null; e.target.textContent = 'Zerar meu Stop';
+      state.rounds = []; state.current = null; save(); render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

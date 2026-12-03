@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Fla ou Seiji? · Telão</title>
+  <link rel="stylesheet" href="../shared/games.css">
+</head>
+<body>
+  <div class="screen-wrap">
+    <div class="screen-top">
+      <h1>Fla ou Seiji?</h1>
+      <div class="meta" id="progress"></div>
+    </div>
+
+    <div class="paddle-stage" id="stage"></div>
+
+    <div class="screen-bottom">
+      <div class="controls">
+        <button class="btn ghost small" id="prev">‹ <span class="kbd">←</span></button>
+        <button class="btn" id="count">3, 2, 1… <span class="kbd">espaço</span></button>
+        <button class="btn" id="r-fla">Fla <span class="kbd">F</span></button>
+        <button class="btn" id="r-seiji">Seiji <span class="kbd">S</span></button>
+        <button class="btn gold" id="r-both">Os dois <span class="kbd">D</span></button>
+        <button class="btn ghost small" id="next">Próxima <span class="kbd">→</span></button>
+      </div>
+      <span><span class="kbd">Esc</span> painel</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { store, h, $, sfx, sleep, confetti, onKey } from '../shared/core.js';
+    import { PADDLE_PROMPTS, COUPLE } from '../shared/data.js';
+    import { screenSetup } from './screen.js';
+
+    screenSetup();
+    const KEY = 'admin-paddle';
+    const state = store.get(KEY, { i: 0 });
+    const save = () => store.set(KEY, state);
+    let busy = false;
+
+    $('#r-fla').style.background = COUPLE.fla.color;
+    $('#r-seiji').style.background = COUPLE.seiji.color;
+
+    function showPrompt() {
+      $('#progress').textContent = `${state.i + 1} de ${PADDLE_PROMPTS.length}`;
+      $('#stage').replaceChildren(h('div', {},
+        h('div', { class: 'muted serif', style: { fontSize: '4vh', fontStyle: 'italic' } }, 'Quem é mais provável…'),
+        h('div', { class: 'prompt-text' }, PADDLE_PROMPTS[state.i])));
+    }
+
+    async function countdown() {
+      if (busy) return; busy = true;
+      for (const n of ['3', '2', '1']) {
+        $('#stage').replaceChildren(h('div', { class: 'count-big' }, n));
+        sfx.beep(); await sleep(800);
+      }
+      sfx.go();
+      $('#stage').replaceChildren(h('div', {},
+        h('div', { class: 'count-big', style: { fontSize: '18vh' } }, 'Levantem! 🙋'),
+        h('div', { class: 'prompt-text', style: { fontSize: '5vh', marginTop: '2vh' } }, PADDLE_PROMPTS[state.i])));
+      busy = false;
+    }
+
+    function face(c) {
+      return h('div', {},
+        h('div', { class: 'reveal-face', style: { backgroundImage: `url(${c.photo})`, borderColor: c.color } }),
+        h('div', { class: 'reveal-name', style: { color: c.color } }, c.name));
+    }
+
+    async function reveal(who) {
+      if (busy) return;
+      busy = true;
+      $('#stage').replaceChildren(h('div', { class: 'count-big', style: { fontSize: '10vh' } }, 'E a resposta é…'));
+      for (let k = 0; k < 8; k++) { sfx.tick(); await sleep(110 + k * 25); }
+      const faces = who === 'both' ? [face(COUPLE.fla), face(COUPLE.seiji)] : [face(COUPLE[who])];
+      $('#stage').replaceChildren(h('div', {},
+        h('div', { class: 'prompt-text', style: { fontSize: '4.5vh', marginBottom: '3vh' } }, PADDLE_PROMPTS[state.i]),
+        h('div', { class: 'reveal-split' }, ...faces),
+        who === 'both' ? h('div', { class: 'serif', style: { fontSize: '4vh', marginTop: '1vh' } }, 'Os dois! 💞') : null));
+      sfx.fanfare(); confetti();
+      busy = false;
+    }
+
+    function step(d) {
+      if (busy) return;
+      state.i = (state.i + d + PADDLE_PROMPTS.length) % PADDLE_PROMPTS.length;
+      save(); sfx.pop(); showPrompt();
+    }
+
+    $('#count').addEventListener('click', countdown);
+    $('#r-fla').addEventListener('click', () => reveal('fla'));
+    $('#r-seiji').addEventListener('click', () => reveal('seiji'));
+    $('#r-both').addEventListener('click', () => reveal('both'));
+    $('#next').addEventListener('click', () => step(1));
+    $('#prev').addEventListener('click', () => step(-1));
+    onKey({ ' ': countdown, f: () => reveal('fla'), s: () => reveal('seiji'), d: () => reveal('both'),
+      ArrowRight: () => step(1), ArrowLeft: () => step(-1) });
+
+    showPrompt();
+  </script>
+</body>
+</html>

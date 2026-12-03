@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Linha do Tempo · Telão</title>
+  <link rel="stylesheet" href="../shared/games.css">
+</head>
+<body>
+  <div class="screen-wrap">
+    <div class="screen-top">
+      <h1>A Nossa História</h1>
+      <div class="meta" id="progress"></div>
+    </div>
+
+    <div style="display:grid;grid-template-rows:1fr auto;gap:3vh;min-height:0">
+      <div class="tl-screen" id="tl"></div>
+      <div class="tl-caption" id="caption">Abram “Linha do Tempo” no celular e coloquem a nossa história em ordem!</div>
+    </div>
+
+    <div class="screen-bottom">
+      <div class="controls">
+        <button class="btn ghost small" id="back">‹ <span class="kbd">←</span></button>
+        <button class="btn" id="fwd">Revelar próximo <span class="kbd">espaço</span></button>
+        <button class="btn ghost small" id="reset">Esconder tudo</button>
+      </div>
+      <span><span class="kbd">Esc</span> painel</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { store, h, $, sfx, confetti, onKey } from '../shared/core.js';
+    import { TIMELINE } from '../shared/data.js';
+    import { screenSetup } from './screen.js';
+
+    screenSetup();
+    const KEY = 'admin-linha';
+    const state = store.get(KEY, { shown: 0 });
+    const save = () => store.set(KEY, state);
+
+    $('#tl').replaceChildren(...TIMELINE.map((e, i) => {
+      const label = [h('div', { class: 'when' }, e.when), h('div', { class: 'what' }, e.title)];
+      const up = i % 2 === 0;
+      return h('div', { class: 'tl-node' },
+        h('div', { class: 'top' }, ...(up ? label : [])),
+        h('div', { class: 'dot' }, e.emoji),
+        h('div', { class: 'bottom' }, ...(up ? [] : label)));
+    }));
+
+    function render(animate) {
+      [...$('#tl').children].forEach((n, i) => n.classList.toggle('on', i < state.shown));
+      $('#progress').textContent = `${state.shown} de ${TIMELINE.length}`;
+      const cur = TIMELINE[state.shown - 1];
+      $('#caption').textContent = cur ? `${cur.emoji} ${cur.story}` : 'Abram “Linha do Tempo” no celular e coloquem a nossa história em ordem!';
+      if (animate && cur) {
+        if (state.shown === TIMELINE.length) { sfx.fanfare(); confetti({ big: true }); } else sfx.ding();
+      }
+    }
+
+    function go(d) {
+      const n = Math.max(0, Math.min(TIMELINE.length, state.shown + d));
+      if (n === state.shown) return;
+      state.shown = n; save(); render(d > 0);
+    }
+
+    $('#fwd').addEventListener('click', () => go(1));
+    $('#back').addEventListener('click', () => go(-1));
+    $('#reset').addEventListener('click', () => { state.shown = 0; save(); render(); });
+    onKey({ ' ': () => go(1), ArrowRight: () => go(1), ArrowLeft: () => go(-1) });
+
+    render();
+  </script>
+</body>
+</html>

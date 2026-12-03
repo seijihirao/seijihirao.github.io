@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Quiz · Telão</title>
+  <link rel="stylesheet" href="../shared/games.css">
+</head>
+<body>
+  <div class="screen-wrap">
+    <div class="screen-top">
+      <h1>Quiz do Casal</h1>
+      <div style="display:flex;align-items:center;gap:2vw">
+        <div class="meta" id="progress"></div>
+        <div class="timer-ring hidden" id="ring">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="var(--line)" stroke-width="8"/>
+            <circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--rose)" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
+          <div class="n" id="secs"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="stage" class="q-stage"></div>
+
+    <div class="screen-bottom">
+      <div class="controls">
+        <button class="btn ghost small" id="back">‹ Voltar <span class="kbd">←</span></button>
+        <button class="btn" id="fwd">Avançar <span class="kbd">espaço</span></button>
+        <button class="btn ghost small" id="pause">Pausar <span class="kbd">P</span></button>
+        <button class="btn ghost small" id="restart">Recomeçar</button>
+      </div>
+      <span><span class="kbd">Esc</span> painel</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { store, h, $, sfx, confetti, onKey } from '../shared/core.js';
+    import { QUIZ, QUIZ_SECONDS } from '../shared/data.js';
+    import { quizUnlockCode } from '../shared/logic.js';
+    import { screenSetup } from './screen.js';
+
+    screenSetup();
+    const SHAPES = ['▲', '◆', '●', '■'];
+    // passos: 0 = abertura; depois (pergunta, resposta) para cada uma; último = código
+    const LAST = QUIZ.length * 2 + 1;
+    const KEY = 'admin-quiz';
+    const state = store.get(KEY, { step: 0 });
+    const save = () => store.set(KEY, state);
+    let timer = null, left = 0, paused = false;
+
+    function stopTimer() { clearInterval(timer); timer = null; $('#ring').classList.add('hidden'); }
+
+    function startTimer() {
+      left = QUIZ_SECONDS; paused = false;
+      $('#ring').classList.remove('hidden');
+      const arc = $('#arc');
+      const upd = () => {
+        $('#secs').textContent = left;
+        arc.style.strokeDashoffset = String(276.5 * (1 - left / QUIZ_SECONDS));
+        arc.style.stroke = left <= 5 ? 'var(--bad)' : 'var(--rose)';
+      };
+      upd();
+      timer = setInterval(() => {
+        if (paused) return;
+        left--;
+        upd();
+        if (left <= 5 && left > 0) sfx.beep();
+        if (left <= 0) { clearInterval(timer); timer = null; sfx.buzz(); setTimeout(() => go(1), 600); }
+      }, 1000);
+    }
+
+    function optionsEl(q, reveal) {
+      return h('div', { class: 'q-opts' }, ...q.options.map((txt, k) =>
+        h('div', { class: `opt o${k}` + (reveal ? (k === q.answer ? ' correct' : ' dim') : '') },
+          h('span', { class: 'shape' }, SHAPES[k]), h('span', {}, txt))));
+    }
+
+    function render() {
+      stopTimer();
+      const s = state.step;
+      const stage = $('#stage');
+      if (s === 0) {
+        $('#progress').textContent = `${QUIZ.length} perguntas`;
+        stage.replaceChildren(h('div', { class: 'center', style: { alignSelf: 'center' } },
+          h('div', { style: { fontSize: '18vh' } }, '💑'),
+          h('div', { class: 'q-text' }, 'Quanto você conhece a Fla e o Seiji?'),
+          h('div', { class: 'muted serif', style: { fontSize: '3.5vh', marginTop: '3vh' } },
+            `Abram “Quiz do Casal” no celular. Cada pergunta tem ${QUIZ_SECONDS} segundos — e não dá pra mudar a resposta!`)));
+        return;
+      }
+      if (s === LAST) {
+        $('#progress').textContent = 'Fim!';
+        stage.replaceChildren(h('div', { class: 'center', style: { alignSelf: 'center' } },
+          h('div', { class: 'q-text' }, 'Digitem este código no celular para ver o resultado'),
+          h('div', { class: 'reveal-code' }, quizUnlockCode()),
+          h('div', { class: 'muted serif', style: { fontSize: '3.5vh' } }, 'Quem gabaritou? Mostre o comprovante para os noivos! 🏆')));
+        sfx.fanfare(); confetti({ big: true });
+        return;
+      }
+      const qi = Math.floor((s - 1) / 2);
+      const reveal = (s - 1) % 2 === 1;
+      const q = QUIZ[qi];
+      $('#progress').textContent = `Pergunta ${qi + 1} de ${QUIZ.length}`;
+      stage.replaceChildren(h('div', { class: 'q-text', style: { alignSelf: 'center' } }, q.q), optionsEl(q, reveal));
+      if (reveal) sfx.ding(); else { sfx.go(); startTimer(); }
+    }
+
+    function go(d) {
+      state.step = Math.max(0, Math.min(LAST, state.step + d));
+      save(); render();
+    }
+
+    let armed;
+    $('#restart').addEventListener('click', (e) => {
+      if (!armed) { e.currentTarget.textContent = 'Clique de novo'; armed = setTimeout(() => { armed = null; $('#restart').textContent = 'Recomeçar'; }, 3000); return; }
+      clearTimeout(armed); armed = null; $('#restart').textContent = 'Recomeçar';
+      state.step = 0; save(); render();
+    });
+    const togglePause = () => { if (timer) { paused = !paused; $('#pause').firstChild.textContent = paused ? 'Continuar ' : 'Pausar '; } };
+    $('#fwd').addEventListener('click', () => go(1));
+    $('#back').addEventListener('click', () => go(-1));
+    $('#pause').addEventListener('click', togglePause);
+    onKey({ ' ': () => go(1), ArrowRight: () => go(1), ArrowLeft: () => go(-1), p: togglePause });
+
+    render();
+  </script>
+</body>
+</html>

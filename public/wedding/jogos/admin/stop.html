@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Stop · Telão</title>
+  <link rel="stylesheet" href="../shared/games.css">
+</head>
+<body>
+  <div class="screen-wrap">
+    <div class="screen-top">
+      <h1>Stop do Casamento</h1>
+      <div class="meta" id="info"></div>
+    </div>
+
+    <div style="display:grid;grid-template-rows:1fr auto;gap:2.5vh;min-height:0">
+      <div class="stop-stage">
+        <div class="big-letter" id="letter">?</div>
+        <div class="cats" id="cats"></div>
+      </div>
+      <div class="bar"><i id="bar" style="width:100%"></i></div>
+    </div>
+
+    <div class="screen-bottom">
+      <div class="controls">
+        <button class="btn" id="spin">🎲 Sortear letra <span class="kbd">espaço</span></button>
+        <button class="btn gold" id="go">▶ Valendo! <span class="kbd">enter</span></button>
+        <button class="btn" id="stop" style="background:var(--bad);box-shadow:0 6px 0 #7d2f2e">✋ STOP <span class="kbd">S</span></button>
+        <button class="btn ghost small" id="reset">Zerar letras usadas</button>
+      </div>
+      <span><span class="kbd">Esc</span> painel</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { store, h, $, sfx, sleep, onKey } from '../shared/core.js';
+    import { STOP_CATEGORIES, STOP_LETTERS, STOP_SECONDS } from '../shared/data.js';
+    import { screenSetup } from './screen.js';
+
+    screenSetup();
+    const KEY = 'admin-stop';
+    const state = store.get(KEY, { used: [], letter: null });
+    const save = () => store.set(KEY, state);
+    let spinning = false, timer = null, left = STOP_SECONDS;
+
+    $('#cats').replaceChildren(...STOP_CATEGORIES.map((c) => h('div', {}, c)));
+
+    function info() {
+      $('#info').textContent = `Rodada ${state.used.length || '—'} · ${STOP_SECONDS}s · letras usadas: ${state.used.join(' ') || 'nenhuma'}`;
+    }
+
+    async function spin() {
+      if (spinning || timer) return;
+      const pool = STOP_LETTERS.filter((l) => !state.used.includes(l));
+      if (!pool.length) return;
+      spinning = true;
+      const el = $('#letter');
+      el.classList.remove('pop'); el.classList.add('spin');
+      let d = 40;
+      while (d < 360) {
+        el.textContent = STOP_LETTERS[Math.floor(Math.random() * STOP_LETTERS.length)];
+        sfx.tick(); await sleep(d); d *= 1.13;
+      }
+      const L = pool[Math.floor(Math.random() * pool.length)];
+      el.textContent = L; el.classList.remove('spin'); void el.offsetWidth; el.classList.add('pop');
+      sfx.ding();
+      state.letter = L; state.used.push(L); save(); info();
+      $('#bar').style.width = '100%';
+      spinning = false;
+    }
+
+    function go() {
+      if (!state.letter || timer || spinning) return;
+      left = STOP_SECONDS; sfx.go();
+      $('#bar').style.width = '100%';
+      timer = setInterval(() => {
+        left--;
+        $('#bar').style.width = (100 * left / STOP_SECONDS) + '%';
+        if (left <= 10 && left > 0) sfx.beep();
+        if (left <= 0) stop();
+      }, 1000);
+    }
+
+    function stop() {
+      clearInterval(timer); timer = null;
+      sfx.buzz();
+      const f = h('div', { class: 'stop-flash' }, 'STOP!');
+      document.body.append(f);
+      setTimeout(() => f.remove(), 2200);
+    }
+
+    let armed;
+    $('#reset').addEventListener('click', () => {
+      if (!armed) { $('#reset').textContent = 'Clique de novo'; armed = setTimeout(() => { armed = null; $('#reset').textContent = 'Zerar letras usadas'; }, 3000); return; }
+      clearTimeout(armed); armed = null; $('#reset').textContent = 'Zerar letras usadas';
+      state.used = []; state.letter = null; save(); info(); $('#letter').textContent = '?';
+    });
+    $('#spin').addEventListener('click', spin);
+    $('#go').addEventListener('click', go);
+    $('#stop').addEventListener('click', stop);
+    onKey({ ' ': spin, Enter: go, s: stop });
+
+    if (state.letter) $('#letter').textContent = state.letter;
+    info();
+  </script>
+</body>
+</html>

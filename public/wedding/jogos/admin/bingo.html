@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Bingo · Telão</title>
+  <link rel="stylesheet" href="../shared/games.css">
+</head>
+<body>
+  <div class="screen-wrap">
+    <div class="screen-top">
+      <h1>Bingo da Nossa História</h1>
+      <div class="meta">Vale: <b id="mode"></b> · <span id="count"></span></div>
+    </div>
+
+    <div class="reel-stage">
+      <div class="reel" id="reel">
+        <div class="reel-count" id="last-label"></div>
+        <div class="reel-item" id="reel-item">
+          <div class="e">🎱</div>
+          <div class="l">Preparados?</div>
+          <div class="s">Aperte espaço para sortear o primeiro momento da nossa história.</div>
+        </div>
+      </div>
+      <div class="board" id="board"></div>
+    </div>
+
+    <div class="screen-bottom">
+      <div class="controls">
+        <button class="btn" id="draw">🎲 Sortear <span class="kbd">espaço</span></button>
+        <button class="btn gold" id="verify">✅ Conferir bingo <span class="kbd">V</span></button>
+        <button class="btn ghost small" id="mode-btn">Modo <span class="kbd">M</span></button>
+        <button class="btn ghost small" id="undo">Desfazer <span class="kbd">Z</span></button>
+        <button class="btn ghost small" id="reset">Nova partida</button>
+      </div>
+      <span><span class="kbd">Esc</span> painel</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { store, h, $, sfx, sleep, confetti, onKey, normalizeId } from '../shared/core.js';
+    import { BINGO_ITEMS, BINGO_CENTER } from '../shared/data.js';
+    import { bingoCard, bingoWin, BINGO_MODES, FREE, itemById } from '../shared/logic.js';
+    import { screenSetup, modal } from './screen.js';
+
+    screenSetup();
+    const KEY = 'admin-bingo';
+    const state = store.get(KEY, { drawn: [], mode: 'linha' });
+    const save = () => store.set(KEY, state);
+    let spinning = false;
+
+    function showItem(item, caption) {
+      $('#reel-item').replaceChildren(
+        h('div', { class: 'e' }, item.emoji),
+        h('div', { class: 'l' }, item.label),
+        caption ? h('div', { class: 's' }, caption) : null);
+    }
+
+    function render() {
+      $('#mode').textContent = BINGO_MODES[state.mode].label;
+      $('#count').textContent = `${state.drawn.length} de ${BINGO_ITEMS.length} sorteados`;
+      const last = state.drawn[state.drawn.length - 1];
+      $('#board').replaceChildren(...BINGO_ITEMS.map((it) => h('div', {
+        class: 't' + (state.drawn.includes(it.id) ? ' on' : '') + (it.id === last ? ' last' : ''),
+      }, h('span', { class: 'e' }, it.emoji), it.label)));
+      $('#last-label').textContent = state.drawn.length ? `#${state.drawn.length}` : '';
+    }
+
+    async function draw() {
+      if (spinning) return;
+      const left = BINGO_ITEMS.filter((i) => !state.drawn.includes(i.id));
+      if (!left.length) return;
+      spinning = true;
+      const reel = $('#reel');
+      reel.classList.remove('landed');
+      reel.classList.add('spinning');
+      const pick = left[Math.floor(Math.random() * left.length)];
+      // desacelera como uma roleta de verdade
+      let delay = 45;
+      while (delay < 380) {
+        showItem(left[Math.floor(Math.random() * left.length)]);
+        sfx.tick();
+        await sleep(delay);
+        delay *= 1.12;
+      }
+      reel.classList.remove('spinning');
+      showItem(pick, pick.story);
+      void reel.offsetWidth;
+      reel.classList.add('landed');
+      sfx.ding();
+      state.drawn.push(pick.id); save(); render();
+      spinning = false;
+    }
+
+    function undo() {
+      if (spinning || !state.drawn.length) return;
+      state.drawn.pop(); save(); render();
+      const last = itemById[state.drawn[state.drawn.length - 1]];
+      last ? showItem(last, last.story) : showItem({ emoji: '🎱', label: 'Preparados?' });
+    }
+
+    function cycleMode() {
+      const modes = Object.keys(BINGO_MODES);
+      state.mode = modes[(modes.indexOf(state.mode) + 1) % modes.length];
+      save(); render(); sfx.pop();
+    }
+
+    let resetArmed;
+    function reset(e) {
+      if (!resetArmed) {
+        resetArmed = setTimeout(() => { resetArmed = null; $('#reset').textContent = 'Nova partida'; }, 3000);
+        $('#reset').textContent = 'Clique de novo para zerar';
+        return;
+      }
+      clearTimeout(resetArmed); resetArmed = null; $('#reset').textContent = 'Nova partida';
+      state.drawn = []; save(); render();
+      showItem({ emoji: '🎱', label: 'Nova partida!' }, 'Todos desmarquem as cartelas.');
+    }
+
+    function verify() {
+      const input = h('input', { class: 'field code-field', placeholder: 'CÓDIGO', maxlength: 5, style: { fontSize: '5vh', width: '30vw' } });
+      const out = h('div', { style: { marginTop: '2vh' } });
+      const form = h('form', { style: { display: 'flex', gap: '1vw', justifyContent: 'center' } },
+        input, h('button', { class: 'btn', type: 'submit' }, 'Conferir'));
+      const m = modal(
+        h('div', { class: 'serif center', style: { fontSize: '4vh', fontWeight: 700, marginBottom: '2vh' } }, 'Qual o código da cartela?'),
+        form, out);
+      setTimeout(() => input.focus(), 30);
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = normalizeId(input.value);
+        if (id.length < 5) return;
+        const card = bingoCard(id);
+        const on = (i) => card[i] === FREE || state.drawn.includes(card[i]);
+        const win = bingoWin(on, state.mode);
+        out.replaceChildren(
+          h('div', { class: 'verify-card' }, ...card.map((cid, i) => {
+            const it = cid === FREE ? BINGO_CENTER : itemById[cid];
+            const cls = 'cell' + (cid === FREE ? ' free' : '') + (on(i) ? ' hit' : '') + (win && win.includes(i) ? ' win' : '');
+            return h('div', { class: cls, style: { aspectRatio: 1 } }, h('span', { class: 'e' }, it.emoji), it.label);
+          })),
+          h('div', { class: 'verdict ' + (win ? 'ok' : 'no') },
+            win ? `🎉 BINGO VÁLIDO — ${id}!` : `Ainda não… (${id})`));
+        if (win) { sfx.fanfare(); confetti({ big: true }); } else sfx.buzz();
+      });
+      return m;
+    }
+
+    $('#draw').addEventListener('click', draw);
+    $('#undo').addEventListener('click', undo);
+    $('#mode-btn').addEventListener('click', cycleMode);
+    $('#reset').addEventListener('click', reset);
+    $('#verify').addEventListener('click', verify);
+    onKey({ ' ': draw, Space: draw, z: undo, m: cycleMode, v: verify });
+
+    render();
+    const last = itemById[state.drawn[state.drawn.length - 1]];
+    if (last) showItem(last, last.story);
+  </script>
+</body>
+</html>

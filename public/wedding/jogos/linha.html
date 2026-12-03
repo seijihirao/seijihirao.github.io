@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf6ef">
+  <title>Linha do Tempo · Fla & Seiji</title>
+  <link rel="stylesheet" href="shared/games.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar"><a class="back" href="./">‹ Jogos</a><span id="badge"></span></div>
+    <h1 class="title" style="font-size:46px">Linha do Tempo</h1>
+    <p class="subtitle" id="hint">Coloque a nossa história em ordem, do começo ao fim.<br><small>Toque em dois itens para trocá-los de lugar, ou use as setas.</small></p>
+
+    <section id="intro" class="card stack center hidden">
+      <div style="font-size:48px">🧭</div>
+      <div class="serif" style="font-weight:700;font-size:20px">Valendo tempo!</div>
+      <div class="muted">O relógio começa quando você tocar em começar. Você só tem uma chance.</div>
+      <button class="btn block" id="begin">Começar</button>
+    </section>
+
+    <section id="game" class="stack hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="muted" style="font-weight:800;font-size:13px">COMEÇO ↓</span>
+        <span class="timer-pill" id="timer">0s</span>
+      </div>
+      <ol class="tl-list" id="list"></ol>
+      <span class="muted" style="font-weight:800;font-size:13px">FIM ↑</span>
+      <button class="btn block gold" id="done">Pronto! Conferir</button>
+    </section>
+
+    <section id="result" class="stack hidden" style="margin-top:18px">
+      <div class="proof stack">
+        <div class="muted" style="font-weight:800">RESULTADO</div>
+        <div class="big" id="score"></div>
+        <div class="muted" id="time"></div>
+        <div class="code" id="proof"></div>
+        <div style="font-weight:700" id="proof-who"></div>
+      </div>
+      <p class="center muted" style="font-size:13px">Verde = posição certa. A história completa vai aparecer no telão 💕</p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { requirePlayer, playerBadge, store, rng, shuffle, h, $, sfx, vibrate, confetti } from './shared/core.js';
+    import { proof } from './shared/logic.js';
+    import { TIMELINE } from './shared/data.js';
+
+    const player = requirePlayer();
+    $('#badge').append(playerBadge(player));
+    const KEY = 'linha:' + player.id;
+    const N = TIMELINE.length;
+    const state = store.get(KEY, null) || {
+      order: shuffle([...Array(N).keys()], rng('linha:' + player.id)),
+      startedAt: null, finishedAt: null,
+    };
+    const save = () => store.set(KEY, state);
+    let selected = null, tick;
+
+    const correctCount = () => state.order.filter((v, i) => v === i).length;
+    const secs = () => Math.round(((state.finishedAt || Date.now()) - state.startedAt) / 1000);
+
+    function render() {
+      const phase = !state.startedAt ? 'intro' : state.finishedAt ? 'result' : 'game';
+      $('#intro').classList.toggle('hidden', phase !== 'intro');
+      $('#game').classList.toggle('hidden', phase === 'intro');
+      $('#result').classList.toggle('hidden', phase !== 'result');
+      $('#done').classList.toggle('hidden', phase === 'result');
+      clearInterval(tick);
+
+      const finished = phase === 'result';
+      $('#list').replaceChildren(...state.order.map((ev, pos) => {
+        const e = TIMELINE[ev];
+        let cls = 'tl-item';
+        if (selected === pos) cls += ' sel';
+        if (finished) cls += ev === pos ? ' right' : ' wrong';
+        return h('li', { class: cls, onclick: finished ? null : () => tap(pos) },
+          h('span', { class: 'tl-num' }, pos + 1),
+          h('span', { class: 'tl-emoji' }, e.emoji),
+          h('span', {}, e.title),
+          finished ? h('span', { class: 'muted', style: { fontSize: '12px' } }, ev === pos ? '✓' : `#${ev + 1}`)
+            : h('span', { class: 'tl-move' },
+              h('button', { 'aria-label': 'subir', onclick: (x) => { x.stopPropagation(); move(pos, -1); } }, '▲'),
+              h('button', { 'aria-label': 'descer', onclick: (x) => { x.stopPropagation(); move(pos, 1); } }, '▼')));
+      }));
+
+      if (phase === 'game') {
+        const upd = () => { $('#timer').textContent = secs() + 's'; };
+        upd(); tick = setInterval(upd, 1000);
+      }
+      if (finished) {
+        const c = correctCount();
+        $('#timer').textContent = secs() + 's';
+        $('#score').textContent = `${c} / ${N}`;
+        $('#time').textContent = `posições certas em ${secs()} segundos`;
+        $('#proof').textContent = proof('linha', player.id, `${c}-${secs()}`);
+        $('#proof-who').textContent = `${player.name} · ${player.id}`;
+        $('#hint').classList.add('hidden');
+      }
+    }
+
+    function swap(a, b) {
+      if (b < 0 || b >= N) return;
+      [state.order[a], state.order[b]] = [state.order[b], state.order[a]];
+      save(); sfx.tick(); vibrate(10);
+    }
+    function move(pos, d) { selected = null; swap(pos, pos + d); render(); }
+    function tap(pos) {
+      if (selected == null) { selected = pos; sfx.pop(); }
+      else { if (selected !== pos) swap(selected, pos); selected = null; }
+      render();
+    }
+
+    $('#begin').addEventListener('click', () => { state.startedAt = Date.now(); save(); sfx.go(); render(); });
+
+    let armed;
+    $('#done').addEventListener('click', (e) => {
+      if (!armed) {
+        e.target.textContent = 'Tem certeza? Toque de novo';
+        armed = setTimeout(() => { armed = null; e.target.textContent = 'Pronto! Conferir'; }, 3000);
+        return;
+      }
+      clearTimeout(armed);
+      state.finishedAt = Date.now(); save(); render();
+      const c = correctCount();
+      if (c === N) { sfx.fanfare(); confetti({ big: true }); } else { sfx.ding(); if (c >= N / 2) confetti(); }
+      $('#result').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# Jogos do pré-casamento (Fla & Seiji)
+
+Hub de jogos 100% estático: sem backend. Cada convidado digita o nome e recebe um
+código de 5 letras salvo no `localStorage` do celular. O telão (`/admin/`) recalcula
+tudo a partir desse código, então dá pra conferir vencedores sem servidor.
+
+- Convidados: `seiji.life/wedding/jogos/`
+- Telão: `seiji.life/wedding/jogos/admin/` (senha em `shared/data.js` → `ADMIN_PIN`, padrão `1402`)
+
+Atalhos no telão: `F` tela cheia · `Esc` volta ao painel · `espaço` ação principal.
+
+| Jogo | Celular | Telão | Como confere |
+|---|---|---|---|
+| Bingo da Nossa História | cartela 5×5 única (gerada do código) | roleta que sorteia momentos da história | digite o código no telão → ele regenera a cartela e checa (linha / 4 cantos / cheia) |
+| Quiz do Casal | responde junto com o telão | pergunta + cronômetro + revelação | no fim o telão mostra um código que libera o gabarito; celular gera comprovante |
+| Fla ou Seiji? | celular vira plaquinha colorida em tela cheia | pergunta, 3-2-1, noivos revelam (F / S / D) com foto | placar no próprio celular |
+| Stop | escolhe a letra, preenche, se autopontua 10/5/0 | sorteio da letra, categorias, cronômetro e STOP | comprovante do total |
+| Linha do Tempo | ordenar 10 momentos, valendo tempo, 1 tentativa | revela a história passo a passo | comprovante (acertos + segundos) |
+| Roleta de Convidados | — | cole a lista de nomes e gire | — |
+
+Comprovantes: no painel do telão, "Conferir comprovante" (jogo + código + pontuação + comprovante).
+
+## Editar conteúdo
+
+Tudo em `shared/data.js`: itens do bingo, perguntas do quiz (`answer` = índice certo),
+categorias do Stop, perguntas do "Fla ou Seiji?" e a linha do tempo.
+Não mude os `id` do bingo depois que os convidados abrirem as cartelas.
+
+Observação: é tudo honestidade. Quem abrir o código-fonte consegue ver o gabarito e a senha.
+
+## Antes da festa
+
+Teste no celular e no computador do telão. Peça para ninguém usar aba anônima
+(o progresso fica no navegador). Estado do telão também fica no `localStorage`
+daquele computador, então recarregar a página não perde o sorteio.

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf6ef">
+  <title>Quiz · Fla & Seiji</title>
+  <link rel="stylesheet" href="shared/games.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar"><a class="back" href="./">‹ Jogos</a><span id="badge"></span></div>
+    <h1 class="title" style="font-size:46px">Quiz do Casal</h1>
+    <p class="subtitle" style="margin-bottom:14px">Responda junto com o telão. Não dá pra mudar depois!</p>
+
+    <div class="qdots" id="dots"></div>
+
+    <section id="question" class="stack" style="margin-top:16px">
+      <div class="card">
+        <div class="muted" style="font-weight:800;font-size:13px" id="qnum"></div>
+        <div class="serif" id="qtext" style="font-size:22px;font-weight:700;margin-top:4px"></div>
+      </div>
+      <div class="opts" id="opts"></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn ghost small" id="prev" style="flex:1">‹ Anterior</button>
+        <button class="btn ghost small" id="next" style="flex:1">Próxima ›</button>
+      </div>
+    </section>
+
+    <section id="unlock" class="card stack" style="margin-top:18px">
+      <div class="serif" style="font-weight:700;font-size:18px">Acabou? 🔓</div>
+      <div class="muted" style="font-size:14px">No final, o telão mostra um código. Digite aqui para ver quantas você acertou.</div>
+      <form id="unlock-form" style="display:flex;gap:8px">
+        <input id="code" class="field code-field" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO">
+        <button class="btn" type="submit">Ver</button>
+      </form>
+      <div id="unlock-err" class="hidden" style="color:var(--bad);font-weight:700;font-size:14px">Código errado. Confira no telão!</div>
+    </section>
+
+    <section id="result" class="stack hidden" style="margin-top:18px">
+      <div class="proof stack">
+        <div class="muted" style="font-weight:800">VOCÊ ACERTOU</div>
+        <div class="big" id="score"></div>
+        <div class="muted" style="font-size:14px">Comprovante para os noivos</div>
+        <div class="code" id="proof"></div>
+        <div style="font-weight:700" id="proof-who"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { requirePlayer, playerBadge, store, h, $, sfx, vibrate, confetti } from './shared/core.js';
+    import { checkQuizUnlock, proof } from './shared/logic.js';
+    import { QUIZ } from './shared/data.js';
+
+    const player = requirePlayer();
+    $('#badge').append(playerBadge(player));
+    const KEY = 'quiz:' + player.id;
+    const SHAPES = ['▲', '◆', '●', '■'];
+    const state = store.get(KEY, { answers: {}, cur: 0, unlocked: false });
+    const save = () => store.set(KEY, state);
+
+    function score() {
+      return QUIZ.reduce((s, q, i) => s + (state.answers[i] === q.answer ? 1 : 0), 0);
+    }
+
+    function render() {
+      const i = state.cur;
+      const q = QUIZ[i];
+      const chosen = state.answers[i];
+
+      $('#dots').replaceChildren(...QUIZ.map((qq, k) => {
+        let cls = 'qdot';
+        if (state.unlocked && state.answers[k] != null) cls += state.answers[k] === qq.answer ? ' right' : ' wrong';
+        else if (state.answers[k] != null) cls += ' done';
+        if (k === i) cls += ' cur';
+        return h('button', { class: cls, onclick: () => { state.cur = k; save(); render(); } }, k + 1);
+      }));
+
+      $('#qnum').textContent = `PERGUNTA ${i + 1} DE ${QUIZ.length}`;
+      $('#qtext').textContent = q.q;
+      $('#opts').replaceChildren(...q.options.map((txt, k) => {
+        let cls = `opt o${k}`;
+        if (chosen != null) cls += k === chosen ? ' chosen' : ' dim';
+        if (state.unlocked && k === q.answer) cls = `opt o${k} chosen`;
+        return h('button', { class: cls, onclick: () => answer(k) },
+          h('span', { class: 'shape' }, SHAPES[k]), h('span', {}, txt));
+      }));
+      $('#prev').disabled = i === 0;
+      $('#next').disabled = i === QUIZ.length - 1;
+
+      $('#unlock').classList.toggle('hidden', state.unlocked);
+      $('#result').classList.toggle('hidden', !state.unlocked);
+      if (state.unlocked) {
+        const s = score();
+        $('#score').textContent = `${s} / ${QUIZ.length}`;
+        $('#proof').textContent = proof('quiz', player.id, s);
+        $('#proof-who').textContent = `${player.name} · ${player.id}`;
+      }
+    }
+
+    function answer(k) {
+      if (state.answers[state.cur] != null || state.unlocked) return;
+      state.answers[state.cur] = k;
+      save(); sfx.pop(); vibrate(20); render();
+      // avança para a próxima sem resposta
+      setTimeout(() => {
+        const nextOpen = QUIZ.findIndex((_, j) => j > state.cur && state.answers[j] == null);
+        if (nextOpen >= 0) { state.cur = nextOpen; save(); render(); }
+      }, 700);
+    }
+
+    $('#prev').addEventListener('click', () => { state.cur = Math.max(0, state.cur - 1); save(); render(); });
+    $('#next').addEventListener('click', () => { state.cur = Math.min(QUIZ.length - 1, state.cur + 1); save(); render(); });
+
+    $('#unlock-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (checkQuizUnlock($('#code').value)) {
+        state.unlocked = true; save(); render();
+        sfx.fanfare(); confetti({ big: score() >= QUIZ.length * 0.7 });
+        $('#result').scrollIntoView({ behavior: 'smooth' });
+      } else {
+        $('#unlock-err').classList.remove('hidden'); sfx.buzz(); vibrate([80, 40, 80]);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
