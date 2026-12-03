@@ -6,6 +6,43 @@
 export const ADMIN_PIN = '1402';
 
 // ---------------------------------------------------------------------------
+// CATÁLOGO (página inicial dos jogos) — ordem = ordem de exibição
+// mode: 'telao' (joga junto com o telão) ou 'livre' (no seu ritmo)
+// ---------------------------------------------------------------------------
+export const CATALOG = [
+  {
+    id: 'bingo', href: 'bingo.html', emoji: '🎱', cover: 'assets/covers/bingo.jpg',
+    title: 'Bingo da Nossa História', mode: 'telao', time: '~20 min',
+    blurb: 'Sua cartela é única, com 24 momentos da nossa história. O telão sorteia — você marca.',
+    how: ['Abra sua cartela antes do sorteio', 'Toque no momento quando ele aparecer no telão', 'Fechou uma linha? Aperte BINGO e mostre seu código'],
+  },
+  {
+    id: 'quiz', href: 'quiz.html', emoji: '❓', cover: 'assets/covers/quiz.jpg',
+    title: 'Quiz do Casal', mode: 'telao', time: '~10 min',
+    blurb: 'Quanto você sabe sobre a Fla e o Seiji? Do Aladdin até Veneza.',
+    how: ['Responda cada pergunta junto com o telão', 'Não dá pra trocar a resposta!', 'No final, digite o código do telão para ver sua nota'],
+  },
+  {
+    id: 'flaouseiji', href: 'flaouseiji.html', emoji: '🙋', cover: 'assets/covers/flaouseiji.jpg',
+    title: 'Fla ou Seiji?', mode: 'telao', time: '~10 min',
+    blurb: 'Quem chega atrasado? Quem chora em filme? Seu celular vira plaquinha.',
+    how: ['Leia a pergunta no telão', 'No “Levantem!”, escolha Fla ou Seiji e erga o celular', 'Acertou? Marque +1 no seu placar'],
+  },
+  {
+    id: 'stop', href: 'stop.html', emoji: '✋', cover: 'assets/covers/stop.jpg',
+    title: 'Stop do Casamento', mode: 'telao', time: '~15 min',
+    blurb: 'Letra sorteada no telão, categorias com a nossa cara. Quem grita STOP primeiro?',
+    how: ['Toque na letra que saiu no telão', 'Preencha as categorias antes do STOP', 'Confira com a mesa: 10, 5 ou 0 pontos'],
+  },
+  {
+    id: 'linha', href: 'linha.html', emoji: '🧭', cover: 'assets/covers/linha.jpg',
+    title: 'Linha do Tempo', mode: 'livre', time: '~3 min',
+    blurb: 'Coloque a nossa história em ordem, da Unicamp ao altar. Valendo tempo!',
+    how: ['Comece quando quiser — o relógio liga no “Começar”', 'Troque os momentos de lugar até ficar na ordem', 'Só uma chance! Mostre o comprovante aos noivos'],
+  },
+];
+
+// ---------------------------------------------------------------------------
 // BINGO DA NOSSA HISTÓRIA
 // Cada cartela usa 24 destes itens (o centro é livre). Mantenha pelo menos 30.
 // `id` nunca deve mudar depois que os convidados gerarem as cartelas.

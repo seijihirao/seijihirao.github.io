@@ -109,6 +109,50 @@ input, textarea { font: inherit; color: inherit; }
 .game-tile p { margin: 2px 0 0; font-size: 14px; color: var(--ink-soft); }
 .game-arrow { font-size: 22px; color: var(--rose); }
 
+/* ---------- catálogo ---------- */
+.wrap.wide { max-width: 1040px; }
+.hero { text-align: center; padding: 8px 0 4px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 8px; }
+.step { background: rgba(255, 255, 255, .7); border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px; text-align: center; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.step b { display: block; font-size: 22px; margin-bottom: 2px; }
+.join-bar { display: flex; gap: 8px; align-items: center; }
+.join-bar .field { flex: 1; min-width: 0; }
+.me { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+.filters { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 22px 0 14px; }
+.chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font-weight: 800; font-size: 14px; color: var(--ink-soft); }
+.chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+.gcard {
+  display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+  overflow: hidden; box-shadow: var(--shadow); color: var(--ink); text-decoration: none; transition: transform .2s, box-shadow .2s;
+  animation: rise .5s both;
+}
+.gcard:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -16px rgba(91, 46, 62, .45); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.gcover { position: relative; aspect-ratio: 16 / 10; background: var(--rose-soft) center / cover no-repeat; }
+.gcover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(59, 42, 48, .55)); }
+.gcover .gemoji { position: absolute; left: 14px; bottom: -22px; z-index: 1; width: 54px; height: 54px; border-radius: 16px; background: #fff; display: grid; place-items: center; font-size: 30px; box-shadow: var(--shadow); }
+.gcover .gtags { position: absolute; right: 10px; top: 10px; z-index: 1; display: flex; gap: 6px; }
+.gtag { background: rgba(255, 255, 255, .92); color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; }
+.gtag.telao { background: var(--rose); color: #fff; }
+.gtag.livre { background: var(--sage); color: #fff; }
+.gtag.done { background: var(--gold); color: #fff; }
+.gbody { padding: 30px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.gbody h3 { margin: 0; font-family: 'Playfair Display', serif; font-size: 21px; line-height: 1.15; }
+.gbody p { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+.ghow { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13.5px; }
+.ghow li { display: grid; grid-template-columns: 20px 1fr; gap: 6px; }
+.ghow li span { width: 20px; height: 20px; border-radius: 50%; background: var(--rose-soft); color: var(--rose-deep); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+details.gdetails summary { cursor: pointer; font-weight: 800; font-size: 13px; color: var(--rose-deep); list-style: none; }
+details.gdetails summary::-webkit-details-marker { display: none; }
+details.gdetails[open] summary { margin-bottom: 6px; }
+.gfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 6px; }
+.gprog { font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+.gprog.has { color: var(--rose-deep); }
+.gcta { background: var(--rose); color: #fff; border-radius: 12px; padding: 9px 16px; font-weight: 800; font-size: 15px; white-space: nowrap; }
+
 /* ---------- comprovante ---------- */
 .proof {
   border: 2px dashed var(--rose); border-radius: var(--radius); padding: 18px; text-align: center; background: #fff;

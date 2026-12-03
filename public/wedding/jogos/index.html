@@ -4,89 +4,162 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fbf6ef">
+  <meta name="description" content="Jogos do pré-casamento da Fla e do Seiji">
   <title>Jogos · Fla & Seiji</title>
   <link rel="stylesheet" href="shared/games.css">
 </head>
 <body>
-  <main class="wrap">
-    <img class="monogram" src="../assets/monograma-iniciais.png" alt="" onerror="this.remove()">
-    <h1 class="title">Fla & Seiji</h1>
-    <p class="subtitle">Jogos do pré-casamento</p>
+  <main class="wrap wide">
+    <header class="hero">
+      <img class="monogram" src="../assets/monograma-iniciais.png" alt="" onerror="this.remove()">
+      <h1 class="title">Fla & Seiji</h1>
+      <p class="subtitle" style="margin-bottom:0">Jogos do pré-casamento</p>
+    </header>
 
-    <!-- Cadastro -->
-    <section id="join" class="card stack hidden">
-      <h2 class="serif" style="margin:0">Quem é você? 💌</h2>
-      <p class="muted" style="margin:0">Digite seu nome para entrar nos jogos. Ele fica salvo só neste celular.</p>
-      <form id="join-form" class="stack">
-        <input id="name" class="field" autocomplete="name" placeholder="Seu nome (como te chamam)" maxlength="40" required>
-        <button class="btn block" type="submit">Entrar na festa</button>
-      </form>
-    </section>
+    <div style="max-width:520px;margin:18px auto 0">
+      <!-- Ainda sem nome -->
+      <section id="join" class="card stack hidden">
+        <div class="serif" style="font-size:20px;font-weight:700" id="join-title">Quem é você? 💌</div>
+        <div class="muted" style="font-size:14px;margin-top:4px">Digite seu nome para jogar. Ele fica salvo só neste celular.</div>
+        <form id="join-form" class="join-bar">
+          <input id="name" class="field" autocomplete="name" placeholder="Seu nome" maxlength="40" required>
+          <button class="btn" type="submit">Entrar</button>
+        </form>
+      </section>
 
-    <!-- Hub -->
-    <section id="hub" class="hidden">
-      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px">
+      <!-- Já entrou -->
+      <section id="me" class="card me hidden">
         <div>
           <div class="muted" style="font-size:13px;font-weight:700">Olá,</div>
-          <div class="serif" id="hello" style="font-size:22px;font-weight:700"></div>
+          <div class="serif" id="hello" style="font-size:22px;font-weight:700;line-height:1.1"></div>
           <button id="rename" class="back" style="background:none;border:0;padding:0;font-size:13px">trocar nome</button>
         </div>
         <div class="center">
-          <div class="muted" style="font-size:12px;font-weight:700">SEU CÓDIGO</div>
+          <div class="muted" style="font-size:11px;font-weight:800;letter-spacing:.05em">SEU CÓDIGO</div>
           <div id="pid" class="badge-id" style="font-size:22px;padding:6px 14px;display:inline-block;margin-top:4px"></div>
         </div>
-      </div>
+      </section>
 
-      <div class="games">
-        <a class="game-tile" href="bingo.html">
-          <span class="game-emoji">🎱</span>
-          <div><h3>Bingo da Nossa História</h3><p>Sua cartela é única. Marque os momentos que saírem no telão.</p></div>
-          <span class="game-arrow">›</span>
-        </a>
-        <a class="game-tile" href="quiz.html">
-          <span class="game-emoji">❓</span>
-          <div><h3>Quiz do Casal</h3><p>Quanto você sabe sobre a Fla e o Seiji?</p></div>
-          <span class="game-arrow">›</span>
-        </a>
-        <a class="game-tile" href="flaouseiji.html">
-          <span class="game-emoji">🙋</span>
-          <div><h3>Fla ou Seiji?</h3><p>Seu celular vira plaquinha. Levante quando o telão mandar!</p></div>
-          <span class="game-arrow">›</span>
-        </a>
-        <a class="game-tile" href="stop.html">
-          <span class="game-emoji">✋</span>
-          <div><h3>Stop do Casamento</h3><p>Letra sorteada no telão, categorias da nossa história.</p></div>
-          <span class="game-arrow">›</span>
-        </a>
-        <a class="game-tile" href="linha.html">
-          <span class="game-emoji">🧭</span>
-          <div><h3>Linha do Tempo</h3><p>Coloque a nossa história em ordem. Quem acerta mais rápido?</p></div>
-          <span class="game-arrow">›</span>
-        </a>
+      <div class="steps">
+        <div class="step"><b>📱</b>Escolha um jogo</div>
+        <div class="step"><b>📺</b>Acompanhe o telão</div>
+        <div class="step"><b>🏆</b>Mostre seu código aos noivos</div>
       </div>
+    </div>
 
-      <p class="center muted" style="font-size:13px;margin-top:24px">
-        Tudo fica salvo neste aparelho. Não limpe o navegador nem troque de celular durante a festa 💕
-      </p>
-    </section>
+    <nav class="filters" id="filters" aria-label="Filtrar jogos">
+      <button class="chip on" data-f="all">Todos</button>
+      <button class="chip" data-f="telao">📺 Com o telão</button>
+      <button class="chip" data-f="livre">⏱ No seu ritmo</button>
+    </nav>
+
+    <section class="catalog" id="catalog"></section>
+
+    <p class="center muted" style="font-size:13px;margin-top:28px">
+      Tudo fica salvo neste aparelho. Não use aba anônima nem troque de celular durante a festa 💕
+    </p>
   </main>
 
   <script type="module">
-    import { getPlayer, createPlayer, renamePlayer, $ } from './shared/core.js';
+    import { getPlayer, createPlayer, renamePlayer, store, h, $, $$ } from './shared/core.js';
+    import { CATALOG, QUIZ, TIMELINE } from './shared/data.js';
 
     const params = new URLSearchParams(location.search);
-    const next = params.get('next');
+    let next = params.get('next');
+    let filter = 'all';
 
-    function show() {
+    // Progresso de cada jogo, lido do localStorage deste celular
+    function progress(id, p) {
+      if (!p) return null;
+      switch (id) {
+        case 'bingo': {
+          const n = store.get('bingo-marks:' + p.id, []).length;
+          return n ? { text: `${n} marcado${n > 1 ? 's' : ''} na cartela` } : null;
+        }
+        case 'quiz': {
+          const s = store.get('quiz:' + p.id);
+          if (!s) return null;
+          const n = Object.keys(s.answers).length;
+          if (s.unlocked) {
+            const score = QUIZ.reduce((a, q, i) => a + (s.answers[i] === q.answer ? 1 : 0), 0);
+            return { text: `Nota: ${score}/${QUIZ.length}`, done: true };
+          }
+          return n ? { text: `${n}/${QUIZ.length} respondidas`, done: n === QUIZ.length } : null;
+        }
+        case 'flaouseiji': {
+          const n = store.get('paddle-pts:' + p.id, 0);
+          return n ? { text: `Placar: ${n}` } : null;
+        }
+        case 'stop': {
+          const s = store.get('stop:' + p.id);
+          if (!s || !s.rounds.length) return s?.current ? { text: `Rodada ${s.current.letter} em andamento` } : null;
+          const pts = s.rounds.reduce((a, r) => a + r.points, 0);
+          return { text: `${s.rounds.length} rodada${s.rounds.length > 1 ? 's' : ''} · ${pts} pts` };
+        }
+        case 'linha': {
+          const s = store.get('linha:' + p.id);
+          if (!s?.startedAt) return null;
+          if (!s.finishedAt) return { text: 'Em andamento…' };
+          const c = s.order.filter((v, i) => v === i).length;
+          const secs = Math.round((s.finishedAt - s.startedAt) / 1000);
+          return { text: `${c}/${TIMELINE.length} em ${secs}s`, done: true };
+        }
+      }
+      return null;
+    }
+
+    function renderCatalog() {
+      const p = getPlayer();
+      const games = CATALOG.filter((g) => filter === 'all' || g.mode === filter);
+      $('#catalog').replaceChildren(...games.map((g, i) => {
+        const prog = progress(g.id, p);
+        return h('a', {
+          class: 'gcard', href: g.href, style: { animationDelay: `${i * 70}ms` },
+          onclick: (e) => {
+            const det = e.target.closest('details');
+            if (det) {
+              e.preventDefault();
+              if (e.target.closest('summary')) det.open = !det.open;
+              return;
+            }
+            if (!getPlayer()) { e.preventDefault(); askName(g); }
+          },
+        },
+          h('div', { class: 'gcover', style: { backgroundImage: `url(${g.cover})` } },
+            h('div', { class: 'gtags' },
+              prog?.done ? h('span', { class: 'gtag done' }, '✓ feito') : null,
+              h('span', { class: 'gtag ' + g.mode }, g.mode === 'telao' ? '📺 telão' : '⏱ livre'),
+              h('span', { class: 'gtag' }, g.time)),
+            h('div', { class: 'gemoji' }, g.emoji)),
+          h('div', { class: 'gbody' },
+            h('h3', {}, g.title),
+            h('p', {}, g.blurb),
+            h('details', { class: 'gdetails' },
+              h('summary', {}, 'Como jogar ▾'),
+              h('ol', { class: 'ghow' }, ...g.how.map((s, k) => h('li', {}, h('span', {}, k + 1), s)))),
+            h('div', { class: 'gfoot' },
+              h('span', { class: 'gprog' + (prog ? ' has' : '') }, prog ? prog.text : 'Ainda não jogou'),
+              h('span', { class: 'gcta' }, prog?.done ? 'Ver resultado ›' : prog ? 'Continuar ›' : 'Jogar ›'))));
+      }));
+    }
+
+    function renderMe() {
       const p = getPlayer();
       $('#join').classList.toggle('hidden', !!p);
-      $('#hub').classList.toggle('hidden', !p);
+      $('#me').classList.toggle('hidden', !p);
       if (p) {
         $('#hello').textContent = p.name;
         $('#pid').textContent = p.id;
-      } else {
-        $('#name').focus();
       }
+    }
+
+    function askName(game) {
+      next = game ? game.href : next;
+      $('#join-title').textContent = game ? `Antes de jogar ${game.title}… quem é você? 💌` : 'Quem é você? 💌';
+      $('#join').classList.remove('hidden');
+      $('#me').classList.add('hidden');
+      $('#join').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => $('#name').focus({ preventScroll: true }), 250);
     }
 
     $('#join-form').addEventListener('submit', (e) => {
@@ -95,17 +168,27 @@
       if (!name) return;
       if (getPlayer()) renamePlayer(name); else createPlayer(name);
       if (next && /^[a-z]+\.html$/.test(next)) { location.href = next; return; }
-      show();
+      renderMe(); renderCatalog();
     });
 
     $('#rename').addEventListener('click', () => {
       $('#name').value = getPlayer()?.name || '';
-      $('#join').classList.remove('hidden');
-      $('#hub').classList.add('hidden');
-      $('#name').focus();
+      next = null;
+      askName(null);
     });
 
-    show();
+    $$('#filters .chip').forEach((c) => c.addEventListener('click', () => {
+      filter = c.dataset.f;
+      $$('#filters .chip').forEach((x) => x.classList.toggle('on', x === c));
+      renderCatalog();
+    }));
+
+    // Voltou de outra aba/jogo: atualiza o progresso
+    window.addEventListener('pageshow', () => { renderMe(); renderCatalog(); });
+
+    renderMe();
+    renderCatalog();
+    if (!getPlayer() && next) askName(CATALOG.find((g) => g.href === next));
   </script>
 </body>
 </html>
