@@ -37,9 +37,11 @@
   <script type="module">
     import { store, h, $, sfx, confetti, onKey } from '../shared/core.js';
     import { TIMELINE } from '../shared/data.js';
-    import { screenSetup } from './screen.js';
+    import { screenSetup, gameQr } from './screen.js';
 
     screenSetup();
+
+    gameQr('linha', 'Linha do Tempo');
     const KEY = 'admin-linha';
     const state = store.get(KEY, { shown: 0 });
     const save = () => store.set(KEY, state);

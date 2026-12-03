@@ -38,9 +38,11 @@
   <script type="module">
     import { store, h, $, sfx, sleep, onKey } from '../shared/core.js';
     import { STOP_CATEGORIES, STOP_LETTERS, STOP_SECONDS } from '../shared/data.js';
-    import { screenSetup } from './screen.js';
+    import { screenSetup, gameQr } from './screen.js';
 
     screenSetup();
+
+    gameQr('stop', 'Stop do Casamento');
     const KEY = 'admin-stop';
     const state = store.get(KEY, { used: [], letter: null });
     const save = () => store.set(KEY, state);

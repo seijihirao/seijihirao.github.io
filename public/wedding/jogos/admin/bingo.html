@@ -47,9 +47,11 @@
     import { store, h, $, sfx, sleep, confetti, onKey, normalizeId } from '../shared/core.js';
     import { BINGO_ITEMS, BINGO_CENTER, BINGO_PHOTOS, photo } from '../shared/data.js';
     import { bingoCard, bingoWin, BINGO_MODES, FREE, itemById } from '../shared/logic.js';
-    import { screenSetup, modal } from './screen.js';
+    import { screenSetup, modal, gameQr } from './screen.js';
 
     screenSetup();
+
+    gameQr('bingo', 'Bingo da Nossa História');
     const KEY = 'admin-bingo';
     const state = store.get(KEY, { drawn: [], mode: 'linha' });
     const save = () => store.set(KEY, state);

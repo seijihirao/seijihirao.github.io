@@ -34,9 +34,11 @@
   <script type="module">
     import { store, h, $, sfx, sleep, confetti, onKey } from '../shared/core.js';
     import { PADDLE_PROMPTS, COUPLE } from '../shared/data.js';
-    import { screenSetup } from './screen.js';
+    import { screenSetup, gameQr } from './screen.js';
 
     screenSetup();
+
+    gameQr('flaouseiji', 'Fla ou Seiji?');
     const KEY = 'admin-paddle';
     const state = store.get(KEY, { i: 0 });
     const save = () => store.set(KEY, state);

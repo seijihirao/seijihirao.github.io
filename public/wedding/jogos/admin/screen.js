@@ -6,6 +6,15 @@ export function joinUrl() {
   return new URL('../', location.href).href;
 }
 
+// Link direto para um jogo: âncora no álbum (sem redirecionamento)
+export function gameUrl(id) {
+  return new URL('../#' + id, location.href).href;
+}
+// Endereço curto para mostrar escrito (a pasta /<id>/ redireciona para a âncora)
+export function gameShortUrl(id) {
+  return new URL('../' + id, location.href).href.replace(/^https?:\/\//, '');
+}
+
 let qrLoaded;
 function loadQr() {
   qrLoaded ||= new Promise((res, rej) => {
@@ -49,4 +58,35 @@ export function modal(...children) {
   dlg.addEventListener('close', () => dlg.remove());
   dlg.showModal();
   return { el: dlg, close: () => dlg.close() };
+}
+
+// QR do jogo no canto da barra de baixo; tecla Q mostra gigante
+export function gameQr(id, title) {
+  const bar = document.querySelector('.screen-bottom');
+  const small = h('div', { class: 'bg-white rounded-[1vh] p-[.6vh] shrink-0' });
+  const box = h('button', { class: 'game-qr', type: 'button', title: 'Mostrar QR grande (Q)', onclick: big },
+    small,
+    h('span', { class: 'game-qr-txt' },
+      h('b', {}, 'Entre no jogo'), h('span', {}, gameShortUrl(id)),
+      h('span', {}, h('kbd', { class: 'kbd kbd-sm' }, 'Q'), ' QR grande')));
+  bar?.insertBefore(box, bar.lastElementChild);
+  renderQr(small, Math.round(innerHeight * 0.085), gameUrl(id));
+
+  function big() {
+    if (document.querySelector('dialog[open]')) return;
+    const el = h('div', { class: 'bg-white p-[2vh] rounded-[2vh] mx-auto w-fit' });
+    const m = modal(
+      h('div', { class: 'text-center font-script text-[#8f3555] leading-none mb-[1.5vh]', style: { fontSize: '8vh' } }, title || 'Entre no jogo'),
+      el,
+      h('div', { class: 'text-center font-bold mt-[2vh]', style: { fontSize: '3.2vh' } }, gameShortUrl(id)),
+      h('div', { class: 'text-center opacity-60 mt-[1vh]', style: { fontSize: '2vh' } }, 'Aponte a câmera do celular · Q ou Esc fecha'));
+    m.el.querySelector('.modal-box').style.cssText = 'max-width:none;width:auto;padding:4vh 5vw';
+    renderQr(el, Math.round(innerHeight * 0.55), gameUrl(id));
+    const onQ = (e) => { if (e.key === 'q' || e.key === 'Q') { e.preventDefault(); m.close(); } };
+    addEventListener('keydown', onQ);
+    m.el.addEventListener('close', () => removeEventListener('keydown', onQ));
+  }
+  addEventListener('keydown', (e) => {
+    if ((e.key === 'q' || e.key === 'Q') && !e.target.closest('input, textarea') && !document.querySelector('dialog[open]')) big();
+  });
 }

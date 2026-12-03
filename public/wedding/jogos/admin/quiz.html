@@ -37,9 +37,11 @@
     import { store, h, $, sfx, confetti, onKey } from '../shared/core.js';
     import { QUIZ, QUIZ_SECONDS, BOTH_PHOTOS } from '../shared/data.js';
     import { quizUnlockCode } from '../shared/logic.js';
-    import { screenSetup } from './screen.js';
+    import { screenSetup, gameQr } from './screen.js';
 
     screenSetup();
+
+    gameQr('quiz', 'Quiz do Casal');
     const SHAPES = ['▲', '◆', '●', '■'];
     // passos: 0 = abertura; depois (pergunta, resposta) para cada uma; último = código
     const LAST = QUIZ.length * 2 + 1;

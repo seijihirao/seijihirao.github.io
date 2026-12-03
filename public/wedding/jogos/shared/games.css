@@ -198,3 +198,10 @@ body.screen { overflow: hidden; height: 100vh; }
 .reel-item .pol { display: inline-block; background: #fff; padding: 1.2vh 1.2vh 1.6vh; box-shadow: 0 2vh 4vh -1.5vh rgba(60, 30, 20, .45); transform: rotate(-2.5deg); margin-bottom: 2.4vh; }
 .reel-item .pol img { display: block; height: 40vh; max-width: 34vw; object-fit: cover; }
 .reel-item .l .le { font-size: .8em; margin-right: .3em; }
+
+/* QR do jogo na barra de baixo do telão */
+.game-qr { display: flex; align-items: center; gap: .9vw; margin-left: auto; padding: .6vh .8vw .6vh .6vh; border-radius: 1.4vh;
+  background: rgba(255, 255, 255, .75); border: 1px solid var(--line); box-shadow: var(--shadow); cursor: zoom-in; text-align: left; }
+.game-qr img, .game-qr canvas { display: block; }
+.game-qr-txt { display: flex; flex-direction: column; gap: .3vh; font-size: 1.7vh; line-height: 1.15; }
+.game-qr-txt b { font-size: 2.2vh; color: var(--rose-deep); }
