@@ -42,6 +42,6 @@ daquele computador, então recarregar a página não perde o sorteio.
 
 ## Álbum (página dos convidados)
 
-- `index.html` monta as 12 páginas (capa dura, folha de guarda com o nome, mapa “A mesma rota”, colagem, sumário, 5 jogos, colagem final, contracapa) e usa **StPageFlip** (`page-flip`, MIT) para virar as páginas — duas por vez no computador, uma no celular.
+- `index.html` monta as 12 páginas (capa dura, folha de guarda com o nome, mapa “A mesma rota”, colagem, sumário, 5 jogos, colagem final, contracapa) e usa **StPageFlip** (`page-flip`, MIT) para virar as páginas no computador (duas por vez). No celular (≤700px) o livro vira uma rolagem lateral nativa com scroll-snap (`makePager`, mesma API) — o virar-página redesenha tudo a cada quadro e travava; lá a textura de papel é PNG (`assets/*-noise.png`) em vez de filtro SVG.
 - Recortes em `shared/album.js` + `shared/album.css`: `photo({ src, x, y, w, r, kind, cap, tape })` com `kind` = `polaroid`, `zigzag` (tesoura de picotar), `torn` (rasgada com borda branca), `raw` (rasgada), `heart`, `circle`; `ransom()` faz títulos com letras de revista. Posições em % da página — para mexer na colagem é só trocar `x`, `y`, `w`, `r`.
 - Os jogos ficam em `games/*.js` (`mount(root, player)`), carregados só quando abertos.

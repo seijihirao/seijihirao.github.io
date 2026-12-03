@@ -180,3 +180,18 @@ body.album-body {
   .polaroid .cap { font-size: 4.8cqw; }
   .book-nav { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; width: auto; height: calc(56px + env(safe-area-inset-bottom)); padding: 0 10px env(safe-area-inset-bottom); }
 }
+
+/* ---------- celular: rolagem lateral nativa no lugar do virar-página (muito mais leve) ---------- */
+#book.pager { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; height: var(--ph); }
+#book.pager::-webkit-scrollbar { display: none; }
+#book.pager .page { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
+  background-image: url(../assets/paper-noise.png); background-size: 128px; contain: layout paint; }
+#book.pager .page.cover { background-image: url(../assets/cloth-noise.png), radial-gradient(ellipse at 40% 30%, #9a4462, #6b2840 75%); background-size: 128px, auto; }
+#book.pager .page.endpaper { background-image: radial-gradient(circle at 25% 25%, rgba(194, 87, 122, .18) 9%, transparent 10%), radial-gradient(circle at 75% 75%, rgba(201, 161, 91, .22) 7%, transparent 8%); background-size: 7cqw 7cqw, 7cqw 7cqw; }
+#book.pager .page.pasted .stick { animation-name: paste-lite; animation-duration: .4s; }
+@keyframes paste-lite { from { opacity: 0; transform: translateY(-3cqw) rotate(calc(var(--r, 0deg) + 8deg)) scale(1.15); } to { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+@media (max-width: 700px) {
+  body.album-body { background: url(../assets/paper-noise.png), radial-gradient(ellipse at 50% 30%, #e2d2bb, #c4aa88 70%, #a98d6b); }
+  .sheet-overlay, .lightbox::backdrop { backdrop-filter: none; }
+}

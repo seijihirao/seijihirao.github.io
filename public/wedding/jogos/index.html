@@ -232,11 +232,29 @@
     const phone = matchMedia('(max-width: 700px)').matches;
     const vv = window.visualViewport;
     const PW = Math.round(vv ? vv.width : innerWidth), PH = Math.round((vv ? vv.height : innerHeight) - 56);
-    const pf = new St.PageFlip(book, phone ? {
-      width: PW, height: PH, size: 'fixed',
-      showCover: true, usePortrait: true, mobileScrollSupport: false,
-      maxShadowOpacity: 0.3, flippingTime: 700, swipeDistance: 20,
-    } : {
+    // Celular: rolagem lateral nativa (scroll-snap) com a mesma API do PageFlip — virar página
+    // de verdade redesenha tudo a cada quadro e trava em celular.
+    function makePager(el, list, height) {
+      el.classList.add('pager'); el.style.setProperty('--ph', height + 'px');
+      const subs = {}; let cur = 0, timer;
+      const emit = (ev) => (subs[ev] || []).forEach((f) => f({ data: cur }));
+      const clamp = (i) => Math.max(0, Math.min(list.length - 1, i));
+      const go = (i, smooth = true) => el.scrollTo({ left: clamp(i) * el.clientWidth, behavior: smooth ? 'smooth' : 'instant' });
+      el.addEventListener('scroll', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          const i = clamp(Math.round(el.scrollLeft / el.clientWidth));
+          if (i !== cur) { cur = i; emit('flip'); }
+        }, 80);
+      }, { passive: true });
+      return {
+        loadFromHTML() {}, on: (ev, f) => (subs[ev] ||= []).push(f),
+        getCurrentPageIndex: () => cur, getOrientation: () => 'portrait',
+        flipNext: () => go(cur + 1), flipPrev: () => go(cur - 1), flip: (i) => go(i),
+        turnToPage: (i) => { cur = clamp(i); go(cur, false); emit('flip'); },
+      };
+    }
+    const pf = phone ? makePager(book, pages, PH) : new St.PageFlip(book, {
       width: 420, height: 620, size: 'stretch',
       minWidth: 260, maxWidth: 560, minHeight: 384, maxHeight: 828,
       showCover: true, usePortrait: true, mobileScrollSupport: true,
@@ -267,8 +285,9 @@
     pf.on('changeOrientation', updateNav);
     updateNav();
 
-    // Deslize começando em cima de foto/botão: a biblioteca ignora, então tratamos aqui
+    // PC: arrastar começando em cima de foto/botão — a biblioteca ignora, então tratamos aqui
     let t0 = null;
+    if (!phone) {
     book.addEventListener('touchstart', (e) => {
       t0 = e.target.closest('button, a') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() } : null;
     }, { passive: true });
@@ -283,6 +302,7 @@
     }, { passive: true });
     let suppressClick = 0;
     book.addEventListener('click', (e) => { if (Date.now() - suppressClick < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+    }
     pf.on('changeOrientation', paste);
     paste();
 
