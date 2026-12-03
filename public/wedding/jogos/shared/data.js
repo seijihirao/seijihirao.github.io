@@ -102,7 +102,7 @@ export const BINGO_ITEMS = [
   { col: 'N', id: 'rialto', emoji: '🌉', label: 'Rialto', story: 'A Ponte de Rialto, em Veneza.' },
   { col: 'N', id: 'pedido', emoji: '💍', label: 'Pedido', story: 'O pedido nos canais de Veneza. E ela disse sim!' },
   { col: 'N', id: 'namorados', emoji: '💘', label: 'Namorados', story: 'O pedido foi justo no Dia dos Namorados.' },
-  { col: 'N', id: 'casanova', emoji: '🎭', label: 'Casanova', story: 'Veneza inteira em festa pelos 300 anos de Casanova.' },
+  { col: 'N', id: 'carnevale', emoji: '🎭', label: 'Carnevale', story: 'Máscaras e fantasias: Veneza em pleno Carnevale.' },
   // G — as viagens
   { col: 'G', id: 'barcelona', emoji: '⛪', label: 'Barcelona', story: 'A Sagrada Família — que ainda não ficou pronta.' },
   { col: 'G', id: 'praga', emoji: '🏰', label: 'Praga', story: 'Praga vista lá de cima.' },
@@ -127,7 +127,7 @@ export const BINGO_CENTER = { emoji: '💞', label: 'Fla & Seiji' };
 export const BINGO_PHOTOS = {
   comissao: 'together-6', namoro: 'together-3', lisboa: 'trip-lisbon', distancia: 'fla-1', saudade: 'seiji-2',
   volta: 'together-2', gondola: 'marriage-1', rialto: 'trip-venice', pedido: 'marriage-2', namorados: 'fla-2',
-  casanova: 'cover', barcelona: 'trip-barcelona', praga: 'trip-prague', lucerna: 'trip-lucerne2', titlis: 'trip-titlis',
+  carnevale: 'cover', barcelona: 'trip-barcelona', praga: 'trip-prague', lucerna: 'trip-lucerne2', titlis: 'trip-titlis',
   munique: 'trip-munich', inglaterra: 'trip-england', portugal: 'trip-lisbon-2', piquenique: 'together-1',
   jantar: 'together-7', selfies: 'together-4', aliancas: 'marriage-ring', aracoiaba: 'aquarela-sm', danca: 'together-8',
   passaporte: 'europe-map', formatura: 'together-5',
