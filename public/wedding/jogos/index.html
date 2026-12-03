@@ -23,7 +23,7 @@
     <article class="loose-sheet">
       <div class="flex justify-between items-center mb-2 gap-2">
         <button class="btn btn-ghost btn-sm hand text-lg" id="sheet-close">‹ voltar ao álbum</button>
-        <span class="badge badge-primary font-mono tracking-wide truncate" id="sheet-id"></span>
+        <span class="badge badge-primary gap-1 max-w-[62%] h-auto py-1 justify-start overflow-hidden" id="sheet-id"><span class="truncate min-w-0" id="sheet-name"></span><span class="font-mono tracking-widest shrink-0" id="sheet-code"></span></span>
       </div>
       <div id="sheet-title" class="my-3"></div>
       <div id="sheet-root"></div>
@@ -288,7 +288,7 @@
       if (!p) { askName(() => openGame(id)); return; }
       openId = id;
       $('#sheet-title').innerHTML = ransom(SHORT[id]);
-      $('#sheet-id').textContent = `${p.name} · ${p.id}`;
+      $('#sheet-name').textContent = p.name; $('#sheet-code').textContent = '· ' + p.id;
       $('#sheet').hidden = false;
       $('#sheet').scrollTop = 0;
       document.body.style.overflow = 'hidden';

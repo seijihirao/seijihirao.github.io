@@ -58,12 +58,13 @@
     // pré-carrega as fotos dos momentos
     Object.values(BINGO_PHOTOS).forEach((p) => { new Image().src = photo(p); });
 
+    // Sorteado com foto: a foto vira polaroide; sem foto: o emoji grande
     function showItem(item, caption) {
-      $('#reel-item').replaceChildren(
-        h('div', { class: 'e' }, item.emoji),
-        h('div', { class: 'l' }, item.label),
-        caption ? h('div', { class: 's' }, caption) : null);
       const ph = caption && item.id && BINGO_PHOTOS[item.id];
+      $('#reel-item').replaceChildren(
+        ph ? h('div', { class: 'pol' }, h('img', { src: photo(ph), alt: '' })) : h('div', { class: 'e' }, item.emoji),
+        h('div', { class: 'l' }, ph ? h('span', { class: 'le' }, item.emoji) : null, item.label),
+        caption ? h('div', { class: 's' }, caption) : null);
       $('#reel').classList.toggle('has-photo', !!ph);
       if (ph) $('#reel-photo').style.backgroundImage = `url(${photo(ph)})`;
     }

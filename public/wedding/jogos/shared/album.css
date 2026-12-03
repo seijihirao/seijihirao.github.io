@@ -149,9 +149,9 @@ body.album-body {
 .strip .m { font-family: 'Caveat', cursive; font-size: 3.8cqw; color: #8f3555; }
 
 /* ---------- folha solta (jogo aberto) ---------- */
-.sheet-overlay { position: fixed; inset: 0; z-index: 50; overflow-y: auto; overscroll-behavior: contain; background: rgba(60, 35, 20, .55); backdrop-filter: blur(2px); padding: 18px 10px 40px; }
+.sheet-overlay { position: fixed; inset: 0; z-index: 50; overflow-y: auto; overscroll-behavior: contain; background: rgba(60, 35, 20, .55); backdrop-filter: blur(2px); padding: 14px clamp(4px, 2vw, 10px) 40px; }
 .sheet-overlay[hidden] { display: none; }
-.loose-sheet { position: relative; max-width: 560px; margin: 0 auto; padding: 22px 16px 28px; background: var(--paper); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .55);
+.loose-sheet { position: relative; max-width: 560px; margin: 0 auto; padding: 22px clamp(10px, 3.5vw, 18px) 28px; background: var(--paper); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .55);
   container-type: inline-size; animation: pull .5s cubic-bezier(.2, 1.1, .3, 1) both;
   clip-path: polygon(0 1.2%, 6% .3%, 13% 1%, 21% .2%, 30% .9%, 38% .1%, 47% .8%, 55% .2%, 63% 1%, 72% .3%, 80% .9%, 88% .1%, 95% .8%, 100% .3%, 100% 100%, 0 100%); }
 @keyframes pull { from { transform: translateY(60px) rotate(-3deg); opacity: 0; } }

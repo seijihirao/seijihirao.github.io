@@ -5,9 +5,9 @@ import { BINGO_CENTER } from '../shared/data.js';
 
 export function mount(root, player, { onChange } = {}) {
   root.innerHTML = `
-    <p class="hand text-center text-2xl mb-3">Quando um momento sair no telão, toque nele.</p>
-    <div class="bg-base-100 rounded-2xl p-2 shadow-md">
-      <div class="grid grid-cols-5 gap-1.5 mb-1">
+    <p class="hand text-center text-2xl mb-3">Quando uma palavra sair no telão, toque nela.</p>
+    <div class="bg-base-100 rounded-2xl p-1.5 shadow-md">
+      <div class="grid grid-cols-5 gap-1 mb-1">
         ${'BINGO'.split('').map((l) => `<span class="font-script text-4xl text-center text-[#8f3555]">${l}</span>`).join('')}
       </div>
       <div class="bingo-grid" data-grid></div>
