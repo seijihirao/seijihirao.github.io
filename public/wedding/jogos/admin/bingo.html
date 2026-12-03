@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="fla">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bingo · Telão</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../shared/tw.js"></script>
+  <link rel="stylesheet" href="../shared/games.css">
+</head>
+<body>
+  <div class="screen-wrap">
+    <div class="screen-top">
+      <h1>Bingo da Nossa História</h1>
+      <div class="flex items-center gap-[1vw]">
+        <span class="badge badge-secondary font-bold h-auto py-[.8vh] px-[1vw]" style="font-size:2.2vh" id="mode"></span>
+        <span class="meta" id="count"></span>
+      </div>
+    </div>
+
+    <div class="reel-stage">
+      <div class="reel" id="reel">
+        <div class="reel-photo" id="reel-photo"></div>
+        <span class="reel-count badge badge-ghost font-bold" id="last-label"></span>
+        <div class="reel-item" id="reel-item">
+          <div class="e">🎱</div><div class="l">Preparados?</div>
+          <div class="s">Abram “Bingo” no celular</div>
+        </div>
+      </div>
+      <div class="board" id="board"></div>
+    </div>
+
+    <div class="screen-bottom">
+      <div class="controls">
+        <button class="btn btn-primary" id="draw">Sortear <kbd class="kbd">espaço</kbd></button>
+        <button class="btn btn-secondary" id="verify">Conferir cartela <kbd class="kbd">V</kbd></button>
+        <button class="btn btn-outline btn-sm" id="mode-btn">Modo <kbd class="kbd">M</kbd></button>
+        <button class="btn btn-ghost btn-sm" id="undo">Desfazer <kbd class="kbd">Z</kbd></button>
+        <button class="btn btn-ghost btn-sm" id="reset">Nova partida</button>
+      </div>
+      <span><kbd class="kbd kbd-sm">Esc</kbd> painel</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { store, h, $, sfx, sleep, confetti, onKey, normalizeId } from '../shared/core.js';
+    import { BINGO_ITEMS, BINGO_CENTER, BINGO_PHOTOS, photo } from '../shared/data.js';
+    import { bingoCard, bingoWin, BINGO_MODES, FREE, itemById } from '../shared/logic.js';
+    import { screenSetup, modal } from './screen.js';
+
+    screenSetup();
+    const KEY = 'admin-bingo';
+    const state = store.get(KEY, { drawn: [], mode: 'linha' });
+    const save = () => store.set(KEY, state);
+    let spinning = false;
+
+    // pré-carrega as fotos dos momentos
+    Object.values(BINGO_PHOTOS).forEach((p) => { new Image().src = photo(p); });
+
+    // Sorteado com foto: a foto vira polaroide; sem foto: o emoji grande
+    function showItem(item, caption) {
+      const ph = caption && item.id && BINGO_PHOTOS[item.id];
+      $('#reel-item').replaceChildren(
+        ph ? h('div', { class: 'pol' }, h('img', { src: photo(ph), alt: '' })) : h('div', { class: 'e' }, item.emoji),
+        h('div', { class: 'l' }, ph ? h('span', { class: 'le' }, item.emoji) : null, item.label),
+        caption ? h('div', { class: 's' }, caption) : null);
+      $('#reel').classList.toggle('has-photo', !!ph);
+      if (ph) $('#reel-photo').style.backgroundImage = `url(${photo(ph)})`;
+    }
+
+    function render() {
+      $('#mode').textContent = BINGO_MODES[state.mode].label;
+      $('#count').textContent = `${state.drawn.length} de ${BINGO_ITEMS.length} sorteados`;
+      const last = state.drawn[state.drawn.length - 1];
+      $('#board').replaceChildren(...BINGO_ITEMS.map((it) => h('div', {
+        class: 't' + (state.drawn.includes(it.id) ? ' on' : '') + (it.id === last ? ' last' : ''),
+      }, h('span', { class: 'e' }, it.emoji), it.label)));
+      $('#last-label').textContent = state.drawn.length ? `#${state.drawn.length}` : '';
+      $('#last-label').classList.toggle('hidden', !state.drawn.length);
+    }
+
+    async function draw() {
+      if (spinning) return;
+      const left = BINGO_ITEMS.filter((i) => !state.drawn.includes(i.id));
+      if (!left.length) return;
+      spinning = true;
+      const reel = $('#reel');
+      reel.classList.remove('landed', 'has-photo');
+      reel.classList.add('spinning');
+      const pick = left[Math.floor(Math.random() * left.length)];
+      let delay = 45;
+      while (delay < 380) {
+        showItem(left[Math.floor(Math.random() * left.length)]);
+        sfx.tick();
+        await sleep(delay);
+        delay *= 1.12;
+      }
+      reel.classList.remove('spinning');
+      showItem(pick, pick.story);
+      void reel.offsetWidth;
+      reel.classList.add('landed');
+      sfx.ding();
+      state.drawn.push(pick.id); save(); render();
+      spinning = false;
+    }
+
+    function undo() {
+      if (spinning || !state.drawn.length) return;
+      state.drawn.pop(); save(); render();
+      const last = itemById[state.drawn[state.drawn.length - 1]];
+      last ? showItem(last, last.story) : showItem({ emoji: '🎱', label: 'Preparados?' });
+    }
+
+    function cycleMode() {
+      const modes = Object.keys(BINGO_MODES);
+      state.mode = modes[(modes.indexOf(state.mode) + 1) % modes.length];
+      save(); render(); sfx.pop();
+    }
+
+    let resetArmed;
+    function reset() {
+      const b = $('#reset');
+      if (!resetArmed) {
+        resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Nova partida'; b.classList.remove('btn-error'); }, 3000);
+        b.textContent = 'Clique de novo para zerar'; b.classList.add('btn-error');
+        return;
+      }
+      clearTimeout(resetArmed); resetArmed = null; b.textContent = 'Nova partida'; b.classList.remove('btn-error');
+      state.drawn = []; save(); render();
+      showItem({ emoji: '🎱', label: 'Nova partida!' }, 'Todos desmarquem as cartelas.');
+    }
+
+    function verify() {
+      if (document.querySelector('dialog[open]')) return;
+      const input = h('input', { class: 'input input-bordered input-lg code-input', placeholder: 'CÓDIGO', maxlength: 5, style: { fontSize: '4vh', width: '24vw', height: 'auto', padding: '1vh 1vw' } });
+      const out = h('div', { class: 'mt-[2vh] flex flex-col items-center gap-[2vh]' });
+      const form = h('form', { class: 'join justify-center w-full' },
+        input, h('button', { class: 'btn btn-primary join-item', type: 'submit' }, 'Conferir'));
+      input.classList.add('join-item');
+      modal(
+        h('div', { class: 'font-serif font-bold text-center mb-[2vh]', style: { fontSize: '4vh' } }, 'Qual o código da cartela?'),
+        form, out);
+      setTimeout(() => input.focus(), 30);
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = normalizeId(input.value);
+        if (id.length < 5) return;
+        const card = bingoCard(id);
+        const on = (i) => card[i] === FREE || state.drawn.includes(card[i]);
+        const win = bingoWin(on, state.mode);
+        out.replaceChildren(
+          h('div', { class: 'verify-card' }, ...card.map((cid, i) => {
+            const it = cid === FREE ? BINGO_CENTER : itemById[cid];
+            const cls = 'cell' + (cid === FREE ? ' free' : '') + (on(i) ? ' hit' : '') + (win && win.includes(i) ? ' win' : '');
+            return h('div', { class: cls, style: { aspectRatio: 1 } }, h('span', { class: 'e' }, it.emoji), it.label);
+          })),
+          h('div', { role: 'alert', class: 'alert font-bold justify-center ' + (win ? 'alert-success' : 'alert-warning'), style: { fontSize: '3.5vh' } },
+            win ? `🎉 BINGO VÁLIDO — ${id}!` : `Ainda não… (${id})`));
+        if (win) { sfx.fanfare(); confetti({ big: true }); } else sfx.buzz();
+      });
+    }
+
+    $('#draw').addEventListener('click', draw);
+    $('#undo').addEventListener('click', undo);
+    $('#mode-btn').addEventListener('click', cycleMode);
+    $('#reset').addEventListener('click', reset);
+    $('#verify').addEventListener('click', verify);
+    onKey({ ' ': draw, z: undo, m: cycleMode, v: verify });
+
+    render();
+    const last = itemById[state.drawn[state.drawn.length - 1]];
+    if (last) showItem(last, last.story);
+  </script>
+</body>
+</html>

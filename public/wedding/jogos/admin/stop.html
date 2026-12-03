@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="fla">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stop · Telão</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../shared/tw.js"></script>
+  <link rel="stylesheet" href="../shared/games.css">
+</head>
+<body>
+  <div class="screen-wrap">
+    <div class="screen-top">
+      <h1>Stop do Casamento</h1>
+      <div class="meta" id="info"></div>
+    </div>
+
+    <div class="grid grid-rows-[1fr_auto] gap-[2vh] min-h-0">
+      <div class="stop-stage">
+        <div class="big-letter" id="letter">?</div>
+        <div class="cats" id="cats"></div>
+      </div>
+      <progress class="progress progress-primary w-full" id="bar" value="100" max="100"></progress>
+    </div>
+
+    <div class="screen-bottom">
+      <div class="controls">
+        <button class="btn btn-primary" id="spin">Sortear letra <kbd class="kbd">espaço</kbd></button>
+        <button class="btn btn-accent" id="go">Valendo! <kbd class="kbd">Enter</kbd></button>
+        <button class="btn btn-error" id="stop">STOP! <kbd class="kbd">S</kbd></button>
+        <button class="btn btn-ghost btn-sm" id="reset">Zerar letras usadas</button>
+      </div>
+      <span><kbd class="kbd kbd-sm">Esc</kbd> painel</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { store, h, $, sfx, sleep, onKey } from '../shared/core.js';
+    import { STOP_CATEGORIES, STOP_LETTERS, STOP_SECONDS } from '../shared/data.js';
+    import { screenSetup } from './screen.js';
+
+    screenSetup();
+    const KEY = 'admin-stop';
+    const state = store.get(KEY, { used: [], letter: null });
+    const save = () => store.set(KEY, state);
+    let spinning = false, timer = null, left = STOP_SECONDS;
+
+    $('#cats').replaceChildren(...STOP_CATEGORIES.map((c) => h('div', {}, c)));
+
+    function info() {
+      $('#info').textContent = `Rodada ${state.used.length || '—'} · ${STOP_SECONDS}s · letras usadas: ${state.used.join(' ') || 'nenhuma'}`;
+    }
+    const setBar = (pct) => {
+      $('#bar').value = pct;
+      $('#bar').classList.toggle('progress-error', pct <= 100 * 10 / STOP_SECONDS);
+    };
+
+    async function spin() {
+      if (spinning || timer) return;
+      const pool = STOP_LETTERS.filter((l) => !state.used.includes(l));
+      if (!pool.length) return;
+      spinning = true;
+      const el = $('#letter');
+      el.classList.remove('pop'); el.classList.add('spin');
+      let d = 40;
+      while (d < 360) {
+        el.textContent = STOP_LETTERS[Math.floor(Math.random() * STOP_LETTERS.length)];
+        sfx.tick(); await sleep(d); d *= 1.13;
+      }
+      const L = pool[Math.floor(Math.random() * pool.length)];
+      el.textContent = L; el.classList.remove('spin'); void el.offsetWidth; el.classList.add('pop');
+      sfx.ding();
+      state.letter = L; state.used.push(L); save(); info();
+      setBar(100);
+      spinning = false;
+    }
+
+    function go() {
+      if (!state.letter || timer || spinning) return;
+      left = STOP_SECONDS; sfx.go();
+      setBar(100);
+      timer = setInterval(() => {
+        left--;
+        setBar(100 * left / STOP_SECONDS);
+        if (left <= 10 && left > 0) sfx.beep();
+        if (left <= 0) stop();
+      }, 1000);
+    }
+
+    function stop() {
+      clearInterval(timer); timer = null;
+      sfx.buzz();
+      const f = h('div', { class: 'stop-flash' }, 'STOP!');
+      document.body.append(f);
+      setTimeout(() => f.remove(), 2200);
+    }
+
+    let armed;
+    $('#reset').addEventListener('click', () => {
+      const b = $('#reset');
+      if (!armed) { b.textContent = 'Clique de novo'; armed = setTimeout(() => { armed = null; b.textContent = 'Zerar letras usadas'; }, 3000); return; }
+      clearTimeout(armed); armed = null; b.textContent = 'Zerar letras usadas';
+      state.used = []; state.letter = null; save(); info(); $('#letter').textContent = '?';
+    });
+    $('#spin').addEventListener('click', spin);
+    $('#go').addEventListener('click', go);
+    $('#stop').addEventListener('click', stop);
+    onKey({ ' ': spin, Enter: go, s: stop });
+
+    if (state.letter) $('#letter').textContent = state.letter;
+    info();
+  </script>
+</body>
+</html>

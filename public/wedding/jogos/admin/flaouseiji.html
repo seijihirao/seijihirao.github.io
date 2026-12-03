@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="fla">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fla ou Seiji? · Telão</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../shared/tw.js"></script>
+  <link rel="stylesheet" href="../shared/games.css">
+</head>
+<body>
+  <div class="screen-wrap">
+    <div class="screen-top">
+      <h1>Fla ou Seiji?</h1>
+      <div class="meta" id="progress"></div>
+    </div>
+
+    <div class="paddle-stage" id="stage"></div>
+
+    <div class="screen-bottom">
+      <div class="controls">
+        <button class="btn btn-ghost btn-sm" id="prev">‹ <kbd class="kbd">←</kbd></button>
+        <button class="btn btn-neutral" id="count">3, 2, 1… <kbd class="kbd">espaço</kbd></button>
+        <button class="btn text-white border-0" id="r-fla">Fla <kbd class="kbd">F</kbd></button>
+        <button class="btn text-white border-0" id="r-seiji">Seiji <kbd class="kbd">S</kbd></button>
+        <button class="btn btn-secondary" id="r-both">Os dois <kbd class="kbd">D</kbd></button>
+        <button class="btn btn-ghost btn-sm" id="next">Próxima <kbd class="kbd">→</kbd></button>
+      </div>
+      <span><kbd class="kbd kbd-sm">Esc</kbd> painel</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { store, h, $, sfx, sleep, confetti, onKey } from '../shared/core.js';
+    import { PADDLE_PROMPTS, COUPLE } from '../shared/data.js';
+    import { screenSetup } from './screen.js';
+
+    screenSetup();
+    const KEY = 'admin-paddle';
+    const state = store.get(KEY, { i: 0 });
+    const save = () => store.set(KEY, state);
+    let busy = false;
+
+    $('#r-fla').style.background = COUPLE.fla.color;
+    $('#r-seiji').style.background = COUPLE.seiji.color;
+    Object.values(COUPLE).forEach((c) => c.photos.forEach((p) => { new Image().src = p; }));
+
+    function showPrompt() {
+      $('#progress').textContent = `${state.i + 1} de ${PADDLE_PROMPTS.length}`;
+      $('#stage').replaceChildren(h('div', {},
+        h('div', { class: 'opacity-70 font-serif italic', style: { fontSize: '4vh' } }, 'Quem é mais provável…'),
+        h('div', { class: 'prompt-text' }, PADDLE_PROMPTS[state.i])));
+    }
+
+    async function countdown() {
+      if (busy) return; busy = true;
+      for (const n of ['3', '2', '1']) {
+        $('#stage').replaceChildren(h('div', { class: 'count-big' }, n));
+        sfx.beep(); await sleep(800);
+      }
+      sfx.go();
+      $('#stage').replaceChildren(h('div', {},
+        h('div', { class: 'count-big', style: { fontSize: '18vh' } }, 'Levantem! 🙋'),
+        h('div', { class: 'prompt-text', style: { fontSize: '5vh', marginTop: '2vh' } }, PADDLE_PROMPTS[state.i])));
+      busy = false;
+    }
+
+    // uma foto diferente a cada revelação
+    const pickPhoto = (c) => c.photos[(state.i + c.name.length) % c.photos.length];
+
+    function face(c) {
+      return h('div', {},
+        h('div', { class: 'reveal-face', style: { backgroundImage: `url(${pickPhoto(c)})`, borderColor: c.color } }),
+        h('div', { class: 'reveal-name', style: { color: c.color } }, c.name));
+    }
+
+    async function reveal(who) {
+      if (busy) return;
+      busy = true;
+      $('#stage').replaceChildren(h('div', { class: 'count-big', style: { fontSize: '10vh' } }, 'E a resposta é…'));
+      for (let k = 0; k < 8; k++) { sfx.tick(); await sleep(110 + k * 25); }
+      const faces = who === 'both' ? [face(COUPLE.fla), face(COUPLE.seiji)] : [face(COUPLE[who])];
+      $('#stage').replaceChildren(h('div', {},
+        h('div', { class: 'prompt-text', style: { fontSize: '4.5vh', marginBottom: '3vh' } }, PADDLE_PROMPTS[state.i]),
+        h('div', { class: 'reveal-split' }, ...faces),
+        who === 'both' ? h('div', { class: 'font-serif', style: { fontSize: '4vh', marginTop: '1vh' } }, 'Os dois! 💞') : null));
+      sfx.fanfare(); confetti();
+      busy = false;
+    }
+
+    function step(d) {
+      if (busy) return;
+      state.i = (state.i + d + PADDLE_PROMPTS.length) % PADDLE_PROMPTS.length;
+      save(); sfx.pop(); showPrompt();
+    }
+
+    $('#count').addEventListener('click', countdown);
+    $('#r-fla').addEventListener('click', () => reveal('fla'));
+    $('#r-seiji').addEventListener('click', () => reveal('seiji'));
+    $('#r-both').addEventListener('click', () => reveal('both'));
+    $('#next').addEventListener('click', () => step(1));
+    $('#prev').addEventListener('click', () => step(-1));
+    onKey({ ' ': countdown, f: () => reveal('fla'), s: () => reveal('seiji'), d: () => reveal('both'),
+      ArrowRight: () => step(1), ArrowLeft: () => step(-1) });
+
+    showPrompt();
+  </script>
+</body>
+</html>

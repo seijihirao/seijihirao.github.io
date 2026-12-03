@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="fla">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roleta · Telão</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../shared/tw.js"></script>
+  <link rel="stylesheet" href="../shared/games.css">
+</head>
+<body>
+  <div class="screen-wrap">
+    <div class="screen-top">
+      <h1>Roleta de Nomes</h1>
+      <div class="meta" id="info"></div>
+    </div>
+
+    <div class="wheel-stage">
+      <div class="wheel-box">
+        <div id="wheel" style="width:78vh;height:78vh"></div>
+        <div class="wheel-pointer">◀</div>
+      </div>
+      <div class="card bg-base-100 card-soft min-h-0">
+        <div class="card-body p-[2vh] min-h-0">
+          <h2 class="card-title font-serif" style="font-size:3vh">Já sorteados</h2>
+          <ol class="list-decimal pl-[2vw] overflow-auto font-bold" style="font-size:2.4vh" id="history"></ol>
+          <label class="label cursor-pointer justify-start gap-3 mt-auto">
+            <input type="checkbox" class="toggle toggle-primary" id="remove">
+            <span class="label-text" style="font-size:2vh">Tirar quem já saiu</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-bottom">
+      <div class="controls">
+        <button class="btn btn-primary" id="spin">Girar <kbd class="kbd">espaço</kbd></button>
+        <button class="btn btn-outline btn-sm" id="edit">Editar nomes <kbd class="kbd">E</kbd></button>
+      </div>
+      <span><kbd class="kbd kbd-sm">Esc</kbd> painel</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { store, h, $, sfx, confetti, onKey } from '../shared/core.js';
+    import { screenSetup, modal } from './screen.js';
+    import { loadP5 } from '../shared/p5fx.js';
+
+    screenSetup();
+    const KEY = 'admin-roleta';
+    const state = store.get(KEY, { names: [], history: [], removeWinners: true });
+    const save = () => store.set(KEY, state);
+    const COLORS = ['#c2577a', '#3f6f8f', '#c9a15b', '#7f9e83', '#e39ab3', '#8f3555', '#6d97b3', '#b5895a'];
+    const TAU = Math.PI * 2;
+    let angle = 0, spin = null, glow = 0;
+
+    // O último sorteado continua na roleta até o próximo giro (para não "pular" na tela)
+    const pool = (forSpin = false) => {
+      if (!state.removeWinners) return state.names;
+      const out = forSpin ? state.history : state.history.slice(0, -1);
+      return state.names.filter((n) => !out.includes(n));
+    };
+
+    const P5 = await loadP5();
+    new P5((p) => {
+      const host = $('#wheel');
+      let lastSlice = -1;
+      p.setup = () => {
+        p.createCanvas(host.clientWidth, host.clientHeight).parent(host);
+        p.textFont('Nunito');
+      };
+      p.windowResized = () => p.resizeCanvas(host.clientWidth, host.clientHeight);
+      p.draw = () => {
+        p.clear();
+        const names = spin ? spin.names : pool();
+        if (spin) {
+          const t = Math.min(1, (performance.now() - spin.t0) / spin.dur);
+          const e = 1 - Math.pow(1 - t, 4);
+          angle = spin.start + (spin.end - spin.start) * e;
+          const slice = TAU / names.length;
+          const s = Math.floor((((-angle) % TAU) + TAU) % TAU / slice);
+          if (s !== lastSlice) { sfx.tick(); lastSlice = s; }
+          if (t >= 1) finish();
+        }
+        const W = p.width, R = W / 2 - 12;
+        p.push(); p.translate(W / 2, W / 2);
+        // brilho em volta enquanto gira / depois de parar
+        glow = spin ? Math.min(1, glow + 0.05) : glow * 0.97;
+        p.noStroke();
+        for (let k = 0; k < 6; k++) { p.fill(233, 196, 106, 30 * glow); p.circle(0, 0, 2 * R + 8 + k * 5); }
+        p.rotate(angle);
+        if (!names.length) {
+          p.fill(255); p.circle(0, 0, 2 * R);
+          p.rotate(-angle); p.fill('#7a6168'); p.textAlign(p.CENTER, p.CENTER); p.textStyle(p.BOLD); p.textSize(W * 0.045);
+          p.text('Clique em “Editar nomes”', 0, -W * 0.18);
+        } else {
+          const slice = TAU / names.length;
+          const fs = Math.max(W * 0.016, Math.min(W * 0.06, (W * 1.1) / names.length + W * 0.012));
+          names.forEach((n, i) => {
+            p.fill(COLORS[i % COLORS.length]); p.stroke(255); p.strokeWeight(3);
+            p.arc(0, 0, 2 * R, 2 * R, i * slice, (i + 1) * slice, p.PIE);
+            p.push(); p.rotate(i * slice + slice / 2);
+            p.noStroke(); p.fill(255); p.textStyle(p.BOLD); p.textSize(fs);
+            p.textAlign(p.RIGHT, p.CENTER);
+            p.text(n.length > 22 ? n.slice(0, 21) + '…' : n, R - 24, 0);
+            p.pop();
+          });
+        }
+        p.pop();
+        // miolo
+        p.noStroke(); p.fill(255); p.circle(W / 2, W / 2, W * 0.18);
+        p.fill('#8f3555'); p.textFont('Great Vibes'); p.textStyle(p.NORMAL); p.textAlign(p.CENTER, p.CENTER);
+        p.textSize(W * 0.065); p.text("F&S", W / 2, W / 2 + W * 0.004);
+        p.textFont('Nunito');
+      };
+    });
+
+    function render() {
+      $('#info').textContent = `${pool().length} na roleta · ${state.names.length} convidados`;
+      $('#history').replaceChildren(...state.history.map((n) => h('li', {}, n)));
+      $('#remove').checked = state.removeWinners;
+    }
+
+    function doSpin() {
+      if (spin || document.querySelector('dialog[open]')) return;
+      const before = pool().length;
+      const names = pool(true);
+      if (!names.length) return;
+      if (names.length !== before) angle = 0;
+      const slice = TAU / names.length;
+      const win = Math.floor(Math.random() * names.length);
+      // o ponteiro fica à direita (ângulo 0): centro da fatia vencedora para 0
+      const target = -(win * slice + slice / 2) + (Math.random() - 0.5) * slice * 0.6;
+      const start = angle;
+      const delta = (((target - start) % TAU) + TAU) % TAU;
+      const end = start + delta + TAU * (6 + Math.floor(Math.random() * 3));
+      spin = { names, win, start, end, dur: 6000, t0: performance.now() };
+    }
+
+    function finish() {
+      const { names, win } = spin;
+      spin = null;
+      const name = names[win];
+      state.history.push(name); save();
+      sfx.fanfare(); confetti({ big: true });
+      const m = modal(h('div', { class: 'text-center' },
+        h('div', { class: 'opacity-70 font-serif', style: { fontSize: '4vh' } }, 'E quem vai é…'),
+        h('div', { class: 'winner-name' }, name),
+        h('button', { class: 'btn btn-primary', onclick: () => m.close() }, 'Fechar')));
+      render();
+    }
+
+    function edit() {
+      if (spin || document.querySelector('dialog[open]')) return;
+      const ta = h('textarea', { class: 'textarea textarea-bordered w-[50vw]', rows: 16, style: { fontSize: '2.2vh' }, placeholder: 'Um nome por linha' });
+      ta.value = state.names.join('\n');
+      const m = modal(
+        h('div', { class: 'font-serif font-bold mb-[1.5vh]', style: { fontSize: '3.5vh' } }, 'Convidados (um por linha)'),
+        ta,
+        h('div', { class: 'modal-action justify-start' },
+          h('button', { class: 'btn btn-primary', onclick: () => {
+            state.names = [...new Set(ta.value.split('\n').map((s) => s.trim()).filter(Boolean))];
+            save(); render(); m.close();
+          } }, 'Salvar'),
+          h('button', { class: 'btn btn-ghost', onclick: () => { state.history = []; save(); render(); } }, 'Limpar sorteados')));
+      setTimeout(() => ta.focus(), 30);
+    }
+
+    $('#spin').addEventListener('click', doSpin);
+    $('#edit').addEventListener('click', edit);
+    $('#remove').addEventListener('change', (e) => { state.removeWinners = e.target.checked; save(); render(); });
+    onKey({ ' ': doSpin, e: edit });
+    render();
+  </script>
+</body>
+</html>

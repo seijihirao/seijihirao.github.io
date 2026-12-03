@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="fla">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linha do Tempo · Telão</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../shared/tw.js"></script>
+  <link rel="stylesheet" href="../shared/games.css">
+</head>
+<body>
+  <div class="screen-wrap">
+    <div class="screen-top">
+      <h1>A mesma rota</h1>
+      <div class="meta" id="progress"></div>
+    </div>
+
+    <div class="grid grid-rows-[1fr_auto] gap-[2vh] min-h-0">
+      <div class="tl-screen" id="tl"></div>
+      <div class="grid grid-cols-[auto_1fr] items-center gap-[3vw] min-h-[30vh]">
+        <img id="photo" class="tl-photo hidden" alt="" style="width:40vh">
+        <div class="tl-caption" id="caption"></div>
+      </div>
+    </div>
+
+    <div class="screen-bottom">
+      <div class="controls">
+        <button class="btn btn-ghost btn-sm" id="back">‹ <kbd class="kbd">←</kbd></button>
+        <button class="btn btn-primary" id="fwd">Próximo momento <kbd class="kbd">espaço</kbd></button>
+        <button class="btn btn-ghost btn-sm" id="reset">Recomeçar</button>
+      </div>
+      <span><kbd class="kbd kbd-sm">Esc</kbd> painel</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { store, h, $, sfx, confetti, onKey } from '../shared/core.js';
+    import { TIMELINE } from '../shared/data.js';
+    import { screenSetup } from './screen.js';
+
+    screenSetup();
+    const KEY = 'admin-linha';
+    const state = store.get(KEY, { shown: 0 });
+    const save = () => store.set(KEY, state);
+    TIMELINE.forEach((e) => { if (e.photo) new Image().src = e.photo; });
+
+    $('#tl').replaceChildren(...TIMELINE.map((e, i) => {
+      const label = [h('div', { class: 'when' }, e.when), h('div', { class: 'what' }, e.title)];
+      const up = i % 2 === 0;
+      return h('div', { class: 'tl-node' },
+        h('div', { class: 'top' }, ...(up ? label : [])),
+        h('div', { class: 'dot' }, e.emoji),
+        h('div', { class: 'bottom' }, ...(up ? [] : label)));
+    }));
+
+    function render(animate) {
+      [...$('#tl').children].forEach((n, i) => n.classList.toggle('on', i < state.shown));
+      $('#progress').textContent = `${state.shown} de ${TIMELINE.length}`;
+      const cur = TIMELINE[state.shown - 1];
+      $('#caption').textContent = cur ? `${cur.emoji} ${cur.story}` : 'Abram “Linha do Tempo” no celular e coloquem a nossa história em ordem!';
+      const img = $('#photo');
+      img.classList.toggle('hidden', !cur?.photo);
+      if (cur?.photo) img.src = cur.photo;
+      if (animate && cur) {
+        if (state.shown === TIMELINE.length) { sfx.fanfare(); confetti({ big: true }); } else sfx.ding();
+      }
+    }
+
+    function go(d) {
+      const n = Math.max(0, Math.min(TIMELINE.length, state.shown + d));
+      if (n === state.shown) return;
+      state.shown = n; save(); render(d > 0);
+    }
+
+    $('#fwd').addEventListener('click', () => go(1));
+    $('#back').addEventListener('click', () => go(-1));
+    $('#reset').addEventListener('click', () => { state.shown = 0; save(); render(); });
+    onKey({ ' ': () => go(1), ArrowRight: () => go(1), ArrowLeft: () => go(-1) });
+
+    render();
+  </script>
+</body>
+</html>
