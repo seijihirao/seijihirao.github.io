@@ -209,18 +209,6 @@ export function vibrate(pattern = 30) {
   try { navigator.vibrate && navigator.vibrate(pattern); } catch { /* ignore */ }
 }
 
-// Chave do telão: só uma trava de conveniência (não é segurança de verdade)
-export function adminOk() {
-  return store.get('admin-ok') === true;
-}
-
-export function requireAdmin() {
-  if (!adminOk()) {
-    location.replace('./?next=' + encodeURIComponent(location.pathname.split('/').pop()));
-    throw new Error('redirecting');
-  }
-}
-
 // Atalhos de teclado no telão (ignora quando está digitando)
 export function onKey(map) {
   window.addEventListener('keydown', (e) => {

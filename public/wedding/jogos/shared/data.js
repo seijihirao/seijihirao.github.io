@@ -1,10 +1,6 @@
 // Conteúdo dos jogos — edite à vontade.
 // Tudo aqui vem da nossa história (Fla & Seiji).
 
-// Senha do telão (/jogos/admin/). É só uma trava pra ninguém abrir sem querer:
-// qualquer pessoa que leia o código-fonte consegue ver.
-export const ADMIN_PIN = '1402';
-
 // ---------------------------------------------------------------------------
 // CATÁLOGO (página inicial dos jogos) — ordem = ordem de exibição
 // mode: 'telao' (joga junto com o telão) ou 'livre' (no seu ritmo)

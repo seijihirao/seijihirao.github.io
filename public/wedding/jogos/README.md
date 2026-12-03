@@ -5,7 +5,7 @@ código de 5 letras salvo no `localStorage` do celular. O telão (`/admin/`) rec
 tudo a partir desse código, então dá pra conferir vencedores sem servidor.
 
 - Convidados: `seiji.life/wedding/jogos/` — catálogo dos jogos (capas, como jogar, progresso de cada um). Edite em `CATALOG` (`shared/data.js`); capas em `assets/covers/` (640px)
-- Telão: `seiji.life/wedding/jogos/admin/` (senha em `shared/data.js` → `ADMIN_PIN`, padrão `1402`)
+- Telão: `seiji.life/wedding/jogos/admin/` (sem senha; o link não aparece para os convidados)
 
 Atalhos no telão: `F` tela cheia · `Esc` volta ao painel · `espaço` ação principal.
 
@@ -26,7 +26,7 @@ Tudo em `shared/data.js`: itens do bingo, perguntas do quiz (`answer` = índice 
 categorias do Stop, perguntas do "Fla ou Seiji?" e a linha do tempo.
 Não mude os `id` do bingo depois que os convidados abrirem as cartelas.
 
-Observação: é tudo honestidade. Quem abrir o código-fonte consegue ver o gabarito e a senha.
+Observação: é tudo honestidade. Quem abrir o código-fonte consegue ver o gabarito.
 
 ## Antes da festa
 

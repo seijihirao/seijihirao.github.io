@@ -1,5 +1,5 @@
 // Utilidades das telas do telão
-import { requireAdmin, h } from '../shared/core.js';
+import { h } from '../shared/core.js';
 
 export function joinUrl() {
   return new URL('../', location.href).href;
@@ -27,9 +27,8 @@ export async function renderQr(el, size = 180, text = joinUrl()) {
   }
 }
 
-// Gate + atalho Esc → volta pro painel
+// Modo telão + atalho Esc → volta pro painel
 export function screenSetup() {
-  requireAdmin();
   document.body.classList.add('screen');
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !document.querySelector('.modal')) location.href = './';
