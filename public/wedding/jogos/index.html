@@ -203,7 +203,25 @@
         ${pageNo(4)}`));
       // 5..9 · jogos
       CATALOG.forEach((g, i) => html.push(gamePage(g, i, p)));
-      // 10 · colagem final
+      // 10 · do feed (fotos dos nossos posts)
+      html.push(page(`
+        <div class="absolute top-[2.5%] left-[22%] w-[56%]" style="transform:rotate(2deg)">${ransom('DO FEED', { cls: 'sm' })}</div>
+        ${photo({ src: ph('ig-focaccia'), cap: 'focaccia 10/10', x: 4, y: 11, w: 52, r: -4, tape: 'top', d: 0.05 })}
+        ${photo({ src: ph('ig-casal-parque'), kind: 'torn', x: 60, y: 10, w: 36, ratio: 2.03, r: 5, tape: 'corners', cap: 'te amo', d: 0.15 })}
+        ${photo({ src: ph('ig-quebra-nozes'), kind: 'zigzag', x: 6, y: 52, w: 58, ratio: 0.4, r: 3, cap: 'O Quebra-Nozes', z: 2, d: 0.25 })}
+        ${photo({ src: ph('ig-hofbrau'), cap: 'Hofbräu', x: 58, y: 60, w: 38, ratio: 0.71, r: 7, tape: 'top', z: 3, d: 0.35 })}
+        ${photo({ src: ph('ig-espresso'), kind: 'raw', x: 6, y: 72, w: 40, ratio: 0.71, r: -6, cap: 'espresso', d: 0.45 })}
+        ${scribble('outubro de 2024:<br>5 países! 🗺️', { x: 50, y: 85, w: 46, r: -3, d: 0.55 }, 5)}
+        ${pageNo(10)}`));
+      // 11 · bilhetinhos (legendas dos nossos posts)
+      html.push(page(`
+        <div class="absolute top-[2.5%] left-[18%] w-[64%]" style="transform:rotate(-2deg)">${ransom('TE AMO 9', { cls: 'sm' })}</div>
+        ${note(`<b>Te amo 9</b><br>No começo ela digitava errado… e o “9” virou o nosso carinho. ❤️`, { x: 6, y: 13, w: 58, r: -4, d: 0.05 }, 'pink')}
+        ${note(`“Nem nos meus mais lindos sonhos eu poderia imaginar algo assim. Tão lindo, fofo, engraçado e tão nós! SIIIIIM”<br><span style="opacity:.6">— Fla, 15.02.25</span>`, { x: 30, y: 36, w: 64, r: 3, d: 0.2 })}
+        ${note(`Barcelona, 20.02.25:<br>“um gostinho de quero mais” 🤭`, { x: 5, y: 62, w: 50, r: -2, d: 0.35 }, 'blue')}
+        ${note(`06.02 – 14.03.25<br>Portugal, com os amigos do coração 🇵🇹`, { x: 50, y: 70, w: 46, r: 5, d: 0.5 })}
+        ${pageNo(11)}`));
+      // 12 · colagem final
       html.push(page(`
         ${photo({ src: ph('trip-titlis2'), cap: 'lá no alto', x: 4, y: 5, w: 48, r: -5, tape: 'top', d: 0.05 })}
         ${photo({ src: ph('trip-munich'), kind: 'zigzag', x: 54, y: 4, w: 42, ratio: 1.1, r: 6, cap: 'Munique', d: 0.15 })}
@@ -212,8 +230,8 @@
         ${photo({ src: ph('trip-titlis'), kind: 'heart', x: 63, y: 42, w: 35, ratio: 0.92, cap: 'neve!', d: 0.45 })}
         ${photo({ src: ph('together-6'), cap: 'pra sempre', x: 50, y: 63, w: 44, r: -6, tape: 'top', d: 0.55 })}
         ${scribble('Nos vemos no<br>Saint Jardin! 💒', { x: 5, y: 79, w: 46, r: -4, d: 0.7 }, 6.2)}
-        ${pageNo(10)}`));
-      // 11 · contracapa
+        ${pageNo(12)}`));
+      // 13 · contracapa
       html.push(page(`
         <div class="absolute inset-[3.5%] border-[.5cqw] border-double" style="border-color:var(--gold)"></div>
         <div class="cover-frame" style="left:14%;top:12%;width:72%;height:38%;border-radius:2cqw;background-color:#fbf6ec;background-image:url(${ph('aquarela-sm')})"></div>

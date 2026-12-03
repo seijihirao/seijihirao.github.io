@@ -96,6 +96,7 @@ export const BINGO_ITEMS = [
   { col: 'I', id: 'distancia', emoji: '🌍', label: 'Distância', story: 'Dois anos namorando a 7.950 km de distância.' },
   { col: 'I', id: 'saudade', emoji: '🥺', label: 'Saudade', story: 'Dois anos de saudade. Vencemos a distância!' },
   { col: 'I', id: 'volta', emoji: '🧳', label: 'Volta', story: 'Ele não aguentou e planejou a volta pro Brasil.' },
+  { col: 'I', id: 'quebranozes', emoji: '🩰', label: 'Quebra-Nozes', story: 'Dezembro de 2024: O Quebra-Nozes, juntinhos.' },
   { col: 'I', id: 'selfies', emoji: '🤳', label: 'Selfies', story: 'Mil selfies juntos (e contando).' },
   // N — Veneza e o pedido
   { col: 'N', id: 'gondola', emoji: '🛶', label: 'Gôndola', story: 'Passeio de gôndola em Veneza.' },
@@ -110,6 +111,7 @@ export const BINGO_ITEMS = [
   { col: 'G', id: 'titlis', emoji: '🏔️', label: 'Titlis', story: 'Neve lá no alto do Titlis.' },
   { col: 'G', id: 'munique', emoji: '🌳', label: 'Munique', story: 'Passeio pelos jardins de Munique.' },
   { col: 'G', id: 'inglaterra', emoji: '💂', label: 'Inglaterra', story: 'A viagem para a Inglaterra.' },
+  { col: 'G', id: 'hofbrau', emoji: '🍺', label: 'Hofbräu', story: 'Outubro de 2024: canecas gigantes na Hofbräu.' },
   { col: 'G', id: 'portugal', emoji: '🌅', label: 'Portugal', story: 'Passeios por Portugal.' },
   // O — rumo ao casamento
   { col: 'O', id: 'piquenique', emoji: '🧺', label: 'Piquenique', story: 'Piquenique na grama.' },
@@ -118,6 +120,8 @@ export const BINGO_ITEMS = [
   { col: 'O', id: 'aracoiaba', emoji: '🌿', label: 'Araçoiaba', story: 'Escolhemos o Saint Jardin, em Araçoiaba da Serra, para o sim.' },
   { col: 'O', id: 'danca', emoji: '💃', label: 'Dança', story: 'Ensaiamos a primeira dança.' },
   { col: 'O', id: 'jornal', emoji: '📰', label: 'Jornal', story: 'Fizemos o jornal do casamento: “O Diário do Sim”.' },
+  { col: 'O', id: 'espresso', emoji: '☕', label: 'Espresso', story: 'O Seiji pegando o jeito de fazer espresso em casa.' },
+  { col: 'O', id: 'focaccia', emoji: '🫓', label: 'Focaccia', story: 'Nota 10/10: as melhores focaccias que já comemos.' },
   { col: 'O', id: 'passaporte', emoji: '🛂', label: 'Passaporte', story: 'Criamos o passaporte da festa — válido para sempre.' },
 ];
 
@@ -130,7 +134,7 @@ export const BINGO_PHOTOS = {
   carnevale: 'cover', barcelona: 'trip-barcelona', praga: 'trip-prague', lucerna: 'trip-lucerne2', titlis: 'trip-titlis',
   munique: 'trip-munich', inglaterra: 'trip-england', portugal: 'trip-lisbon-2', piquenique: 'together-1',
   jantar: 'together-7', selfies: 'together-4', aliancas: 'marriage-ring', aracoiaba: 'aquarela-sm', danca: 'together-8',
-  passaporte: 'europe-map', formatura: 'together-5',
+  passaporte: 'europe-map', quebranozes: 'ig-quebra-nozes', hofbrau: 'ig-hofbrau', espresso: 'ig-espresso', focaccia: 'ig-focaccia', formatura: 'together-5',
 };
 
 // ---------------------------------------------------------------------------
@@ -150,7 +154,11 @@ export const QUIZ = [
   { q: 'Em que dia começou o namoro?', options: ['14 de fevereiro de 2023', '12 de junho de 2022', '17 de julho de 2023', '5 de dezembro de 2023'], answer: 2 },
   { q: 'Para qual cidade o Seiji se mudou?', options: ['Porto', 'Lisboa', 'Coimbra', 'Madri'], answer: 1 },
   { q: 'Qual era a distância máxima entre os dois?', options: ['3.200 km', '5.400 km', '7.950 km', '11.000 km'], answer: 2 },
+  { q: 'Em quantos países foi a viagem de outubro de 2024?', options: ['2', '3', '5', '7'], answer: 2 },
+  { q: 'Que espetáculo eles assistiram juntos em dezembro de 2024?', options: ['O Fantasma da Ópera', 'O Quebra-Nozes', 'O Lago dos Cisnes', 'O Rei Leão'], answer: 1 },
   { q: 'Onde foi o pedido de casamento?', options: ['Nos canais de Veneza', 'Na Torre Eiffel', 'Em Lisboa', 'Na Sagrada Família'], answer: 0 },
+  { q: 'Em que data foi o pedido?', options: ['17.07.2024', '25.12.2024', '14.02.2025', '05.12.2025'], answer: 2 },
+  { q: 'No “Te amo 9”, de onde veio o 9?', options: ['Do 9º date', 'De um erro de digitação da Fla', 'Do dia do pedido', 'Do número da casa'], answer: 1 },
   { q: 'Quantos dias de namoro até o casamento?', options: ['365', '830', '1.237', '2.023'], answer: 2 },
   { q: 'No ensaio da dança: “Não me derruba!” — “Confia no…”', options: ['…noivo!', '…engenheiro!', '…DJ!', '…amor!'], answer: 1 },
   { q: 'As alianças são inspiradas em quê?', options: ['Na Torre de Pisa', 'No universo élfico', 'Nas ondas do mar', 'Em Veneza'], answer: 1 },
@@ -223,6 +231,9 @@ export const TIMELINE = [
   { emoji: '🧜‍♀️', title: 'Terceiro date: A Pequena Sereia', when: 'Uma semana depois', story: '“Flavinha, isso é um date?” — beijo rápido, filme, e um beijo roubado no metrô.', photo: photo('together-2') },
   { emoji: '💑', title: 'Começam a namorar', when: '17 de julho de 2023', story: '“E agora, topa?” — “Agora sim!”', photo: photo('together-3') },
   { emoji: '✈️', title: 'Seiji vai para Lisboa', when: '7.950 km', story: 'Dois anos de saudade. Vencemos a distância!', photo: photo('trip-lisbon') },
-  { emoji: '💍', title: 'Pedido em Veneza', when: 'Dia dos Namorados', story: 'Nos 300 anos de Casanova, nos canais do lugarzinho favorito dele no mundo.', photo: photo('marriage-2') },
+  { emoji: '🗺️', title: 'Eurotrip de outubro', when: 'Outubro de 2024', story: 'Portugal, Tchéquia, Alemanha, Suíça e Inglaterra — com caneca da Hofbräu no caminho.', photo: photo('ig-hofbrau') },
+  { emoji: '🩰', title: 'O Quebra-Nozes', when: '07.12.2024', story: 'Uma noite de balé de Natal, juntinhos.', photo: photo('ig-quebra-nozes') },
+  { emoji: '💍', title: 'Pedido em Veneza', when: '14.02.2025 · Dia dos Namorados', story: 'Em pleno Carnevale, nos canais do lugarzinho favorito dele no mundo. “SIIIIIM!”', photo: photo('marriage-2') },
+  { emoji: '⛪', title: 'Um dia em Barcelona', when: '20.02.2025', story: 'Uma semana depois do pedido — e ficou um gostinho de quero mais.', photo: photo('trip-barcelona') },
   { emoji: '💒', title: 'O casamento!', when: '05.12.2026', story: 'Saint Jardin. Campinas na alma, comissão de formatura no espírito — e a mesma rota, agora para sempre.', photo: photo('aquarela-sm') },
 ];
