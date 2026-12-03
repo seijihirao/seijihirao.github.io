@@ -21,7 +21,7 @@ body.album-body {
 
 .book-wrap {
   position: relative; z-index: 2; margin: 0 auto;
-  width: min(96vw, calc((100svh - 64px) * 1.355), 1120px);
+  width: min(96vw, calc((100svh - 80px) * 1.355), 1120px);
   padding-top: 12px;
 }
 /* celular em pé: uma página por vez, cabendo na altura da tela */
@@ -29,10 +29,16 @@ body.album-body {
 @media (max-width: 700px) {
   body.album-body { overflow: hidden; }
   .book-wrap { width: 100vw; padding-top: env(safe-area-inset-top); }
-  .book-hint { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; height: calc(30px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
-    display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; transition: opacity .4s; }
 }
-.book-hint { position: relative; z-index: 2; text-align: center; color: #5b4330; font-size: 1.25rem; margin: 6px 0 14px; }
+.book-nav { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: min(100%, 560px); height: 56px; margin: 0 auto; }
+.nav-btn { font-family: 'Caveat', cursive; font-weight: 700; font-size: 21px; line-height: 1; color: #fff; background: #c2577a; border: 0;
+  min-width: 112px; height: 42px; padding: 0 16px; border-radius: 3px; box-shadow: 0 3px 8px rgba(60, 30, 20, .3); transform: rotate(-1.5deg);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .1s, opacity .2s; }
+.nav-btn#next { transform: rotate(1.5deg); }
+.nav-btn:active { transform: scale(.94); }
+.nav-btn:disabled { opacity: .3; }
+.nav-no { font-size: 20px; color: #5b4330; font-weight: 700; }
 
 /* ---------- páginas ---------- */
 .page {
@@ -172,4 +178,5 @@ body.album-body {
   .strip .m { font-size: 4.2cqw; }
   .ticket { font-size: 3.8cqw; }
   .polaroid .cap { font-size: 4.8cqw; }
+  .book-nav { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; width: auto; height: calc(56px + env(safe-area-inset-bottom)); padding: 0 10px env(safe-area-inset-bottom); }
 }

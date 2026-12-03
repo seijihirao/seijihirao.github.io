@@ -16,7 +16,11 @@
 </head>
 <body class="album-body">
   <div class="book-wrap"><div id="book"></div></div>
-  <p class="book-hint hand" id="hint">‹ deslize para virar a página ›</p>
+  <nav class="book-nav" aria-label="Folhear o álbum">
+    <button class="nav-btn" id="prev" aria-label="Página anterior">‹ voltar</button>
+    <span class="hand nav-no" id="pageno"></span>
+    <button class="nav-btn" id="next" aria-label="Próxima página">próxima ›</button>
+  </nav>
 
   <!-- folha solta: o jogo aberto -->
   <div class="sheet-overlay" id="sheet" hidden>
@@ -227,8 +231,7 @@
     // No celular a página é a tela (menos a faixa da dica); no PC, livro aberto com duas páginas
     const phone = matchMedia('(max-width: 700px)').matches;
     const vv = window.visualViewport;
-    if (!phone && matchMedia('(hover: hover) and (pointer: fine)').matches) $('#hint').textContent = 'clique na lateral ou arraste a ponta da página para folhear ›';
-    const PW = Math.round(vv ? vv.width : innerWidth), PH = Math.round((vv ? vv.height : innerHeight) - 30);
+    const PW = Math.round(vv ? vv.width : innerWidth), PH = Math.round((vv ? vv.height : innerHeight) - 56);
     const pf = new St.PageFlip(book, phone ? {
       width: PW, height: PH, size: 'fixed',
       showCover: true, usePortrait: true, mobileScrollSupport: false,
@@ -248,7 +251,38 @@
       const vis = pf.getOrientation() === 'landscape' ? [i, i + 1] : [i];
       vis.forEach((k) => pages[k]?.classList.add('pasted'));
     }
-    pf.on('flip', () => { paste(); sfx.tick(); $('#hint').style.opacity = phone ? 0 : 0.45; });
+    // Botões de folhear + número da página
+    const total = pages.length;
+    function updateNav() {
+      const i = pf.getCurrentPageIndex();
+      const land = pf.getOrientation() === 'landscape';
+      const last = land ? i >= total - 2 : i >= total - 1;
+      $('#prev').disabled = i <= 0;
+      $('#next').disabled = last;
+      $('#pageno').textContent = i === 0 ? 'capa' : last ? 'fim ♥' : land && i < total - 1 ? `pág. ${i}–${i + 1}` : `pág. ${i}`;
+    }
+    $('#prev').addEventListener('click', () => pf.flipPrev());
+    $('#next').addEventListener('click', () => pf.flipNext());
+    pf.on('flip', () => { paste(); sfx.tick(); updateNav(); });
+    pf.on('changeOrientation', updateNav);
+    updateNav();
+
+    // Deslize começando em cima de foto/botão: a biblioteca ignora, então tratamos aqui
+    let t0 = null;
+    book.addEventListener('touchstart', (e) => {
+      t0 = e.target.closest('button, a') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() } : null;
+    }, { passive: true });
+    book.addEventListener('touchend', (e) => {
+      if (!t0) return;
+      const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - t0.at < 800) {
+        suppressClick = Date.now();
+        dx < 0 ? pf.flipNext() : pf.flipPrev();
+      }
+      t0 = null;
+    }, { passive: true });
+    let suppressClick = 0;
+    book.addEventListener('click', (e) => { if (Date.now() - suppressClick < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
     pf.on('changeOrientation', paste);
     paste();
 
