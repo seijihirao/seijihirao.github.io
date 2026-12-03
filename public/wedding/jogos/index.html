@@ -223,22 +223,32 @@
     const book = $('#book');
     book.innerHTML = buildPages(getPlayer());
     const pages = $$('.page');
-    if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#hint').textContent = 'clique na lateral ou arraste a ponta da página para folhear ›';
 
-    const pf = new St.PageFlip(book, {
+    // No celular a página é a tela (menos a faixa da dica); no PC, livro aberto com duas páginas
+    const phone = matchMedia('(max-width: 700px)').matches;
+    const vv = window.visualViewport;
+    if (!phone && matchMedia('(hover: hover) and (pointer: fine)').matches) $('#hint').textContent = 'clique na lateral ou arraste a ponta da página para folhear ›';
+    const PW = Math.round(vv ? vv.width : innerWidth), PH = Math.round((vv ? vv.height : innerHeight) - 30);
+    const pf = new St.PageFlip(book, phone ? {
+      width: PW, height: PH, size: 'fixed',
+      showCover: true, usePortrait: true, mobileScrollSupport: false,
+      maxShadowOpacity: 0.3, flippingTime: 700, swipeDistance: 20,
+    } : {
       width: 420, height: 620, size: 'stretch',
       minWidth: 260, maxWidth: 560, minHeight: 384, maxHeight: 828,
       showCover: true, usePortrait: true, mobileScrollSupport: true,
       maxShadowOpacity: 0.35, flippingTime: 850, swipeDistance: 25,
     });
     pf.loadFromHTML(pages);
+    // girou o celular / mudou a largura: remonta o livro no novo tamanho (a altura muda com o teclado, ignora)
+    if (phone) addEventListener('resize', () => { if (Math.abs(innerWidth - PW) > 40) location.reload(); });
 
     function paste() {
       const i = pf.getCurrentPageIndex();
       const vis = pf.getOrientation() === 'landscape' ? [i, i + 1] : [i];
       vis.forEach((k) => pages[k]?.classList.add('pasted'));
     }
-    pf.on('flip', () => { paste(); sfx.tick(); $('#hint').style.opacity = 0.45; });
+    pf.on('flip', () => { paste(); sfx.tick(); $('#hint').style.opacity = phone ? 0 : 0.45; });
     pf.on('changeOrientation', paste);
     paste();
 

@@ -44,7 +44,7 @@ export const CATALOG = [
     id: 'bingo', href: 'bingo.html', emoji: '🎱', cover: 'assets/covers/bingo.jpg',
     title: 'Bingo da Nossa História', mode: 'telao', time: '~20 min',
     blurb: 'Uma palavra para cada coisa que a gente viveu junto — da Unicamp à gôndola em Veneza. O telão sorteia, você marca.',
-    how: ['Abra sua cartela antes do sorteio', 'Toque no momento quando ele aparecer no telão', 'Fechou uma linha? Aperte BINGO e mostre seu código'],
+    how: ['Abra sua cartela antes do sorteio', 'Toque na palavra quando ela aparecer no telão', 'Fechou uma linha? Aperte BINGO e mostre seu código'],
   },
   {
     id: 'quiz', href: 'quiz.html', emoji: '❓', cover: 'assets/covers/quiz.jpg',

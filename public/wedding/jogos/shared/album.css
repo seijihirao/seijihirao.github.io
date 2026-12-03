@@ -25,8 +25,12 @@ body.album-body {
   padding-top: 12px;
 }
 /* celular em pé: uma página por vez, cabendo na altura da tela */
+/* celular em pé: a página ocupa a tela inteira (o tamanho vem do JS, em px) */
 @media (max-width: 700px) {
-  .book-wrap { width: min(96vw, calc((100svh - 60px) * .677)); padding-top: max(8px, env(safe-area-inset-top)); }
+  body.album-body { overflow: hidden; }
+  .book-wrap { width: 100vw; padding-top: env(safe-area-inset-top); }
+  .book-hint { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; height: calc(30px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+    display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; transition: opacity .4s; }
 }
 .book-hint { position: relative; z-index: 2; text-align: center; color: #5b4330; font-size: 1.25rem; margin: 6px 0 14px; }
 
@@ -162,3 +166,10 @@ body.album-body {
 .lightbox .modal-box { background: transparent; box-shadow: none; padding: 0; max-width: min(92vw, 560px); overflow: visible; }
 .lightbox img { width: 100%; max-height: 72vh; object-fit: contain; background: #fff; padding: 12px 12px 0; }
 .lightbox .cap { background: #fff; text-align: center; font-family: 'Caveat', cursive; font-size: 2rem; color: #6b2d45; padding: 4px 12px 14px; }
+
+/* celular: letras um pouco maiores */
+@media (max-width: 700px) {
+  .strip .m { font-size: 4.2cqw; }
+  .ticket { font-size: 3.8cqw; }
+  .polaroid .cap { font-size: 4.8cqw; }
+}
