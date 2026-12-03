@@ -1,84 +1,98 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="fla">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fbf6ef">
   <title>Quiz · Fla & Seiji</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="shared/tw.js"></script>
   <link rel="stylesheet" href="shared/games.css">
 </head>
 <body>
-  <main class="wrap">
-    <div class="topbar"><a class="back" href="./">‹ Jogos</a><span id="badge"></span></div>
-    <h1 class="title" style="font-size:46px">Quiz do Casal</h1>
-    <p class="subtitle" style="margin-bottom:14px">Responda junto com o telão. Não dá pra mudar depois!</p>
+  <main class="mx-auto max-w-lg px-4 pb-12 pt-3">
+    <div id="top"></div>
+    <h1 class="title text-5xl mt-2">Quiz do Casal</h1>
+    <p class="text-center font-serif italic opacity-70 mb-4">Responda junto com o telão. Não dá pra mudar depois!</p>
 
-    <div class="qdots" id="dots"></div>
+    <div class="flex flex-wrap justify-center gap-1.5" id="dots"></div>
 
-    <section id="question" class="stack" style="margin-top:16px">
-      <div class="card">
-        <div class="muted" style="font-weight:800;font-size:13px" id="qnum"></div>
-        <div class="serif" id="qtext" style="font-size:22px;font-weight:700;margin-top:4px"></div>
+    <section class="flex flex-col gap-3 mt-4">
+      <div class="card bg-base-100 card-soft">
+        <div class="card-body p-4">
+          <div class="text-xs font-extrabold opacity-60 tracking-wide" id="qnum"></div>
+          <div class="font-serif text-xl font-bold" id="qtext"></div>
+          <progress class="progress progress-primary w-full mt-1" id="qprog" value="0" max="1"></progress>
+        </div>
       </div>
       <div class="opts" id="opts"></div>
-      <div style="display:flex;gap:10px">
-        <button class="btn ghost small" id="prev" style="flex:1">‹ Anterior</button>
-        <button class="btn ghost small" id="next" style="flex:1">Próxima ›</button>
+      <div class="join w-full">
+        <button class="btn join-item flex-1" id="prev">‹ Anterior</button>
+        <button class="btn join-item flex-1" id="next">Próxima ›</button>
       </div>
     </section>
 
-    <section id="unlock" class="card stack" style="margin-top:18px">
-      <div class="serif" style="font-weight:700;font-size:18px">Acabou? 🔓</div>
-      <div class="muted" style="font-size:14px">No final, o telão mostra um código. Digite aqui para ver quantas você acertou.</div>
-      <form id="unlock-form" style="display:flex;gap:8px">
-        <input id="code" class="field code-field" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO">
-        <button class="btn" type="submit">Ver</button>
-      </form>
-      <div id="unlock-err" class="hidden" style="color:var(--bad);font-weight:700;font-size:14px">Código errado. Confira no telão!</div>
+    <section id="unlock" class="card bg-base-100 card-soft mt-5">
+      <div class="card-body p-4 gap-2">
+        <h2 class="card-title font-serif text-lg">Acabou? 🔓</h2>
+        <p class="text-sm opacity-70">No final, o telão mostra um código. Digite aqui para ver quantas você acertou.</p>
+        <form id="unlock-form" class="join w-full">
+          <input id="code" class="input input-bordered join-item w-full code-input" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO">
+          <button class="btn btn-primary join-item" type="submit">Ver nota</button>
+        </form>
+        <div id="unlock-err" role="alert" class="alert alert-error py-2 text-sm hidden">Código errado. Confira no telão!</div>
+      </div>
     </section>
 
-    <section id="result" class="stack hidden" style="margin-top:18px">
-      <div class="proof stack">
-        <div class="muted" style="font-weight:800">VOCÊ ACERTOU</div>
-        <div class="big" id="score"></div>
-        <div class="muted" style="font-size:14px">Comprovante para os noivos</div>
-        <div class="code" id="proof"></div>
-        <div style="font-weight:700" id="proof-who"></div>
+    <section id="result" class="mt-5 hidden">
+      <div class="stats stats-vertical w-full bg-base-100 card-soft text-center">
+        <div class="stat">
+          <div class="stat-title">Você acertou</div>
+          <div class="stat-value text-primary font-serif text-6xl" id="score"></div>
+          <div class="stat-desc" id="score-desc"></div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Comprovante para os noivos</div>
+          <div class="stat-value font-mono tracking-[.3em]" id="proof"></div>
+          <div class="stat-desc font-bold" id="proof-who"></div>
+        </div>
       </div>
     </section>
   </main>
 
   <script type="module">
-    import { requirePlayer, playerBadge, store, h, $, sfx, vibrate, confetti } from './shared/core.js';
+    import { requirePlayer, topbar, store, h, $, sfx, vibrate, confetti } from './shared/core.js';
     import { checkQuizUnlock, proof } from './shared/logic.js';
     import { QUIZ } from './shared/data.js';
 
     const player = requirePlayer();
-    $('#badge').append(playerBadge(player));
+    $('#top').append(topbar(player));
     const KEY = 'quiz:' + player.id;
     const SHAPES = ['▲', '◆', '●', '■'];
     const state = store.get(KEY, { answers: {}, cur: 0, unlocked: false });
     const save = () => store.set(KEY, state);
 
-    function score() {
-      return QUIZ.reduce((s, q, i) => s + (state.answers[i] === q.answer ? 1 : 0), 0);
-    }
+    const score = () => QUIZ.reduce((s, q, i) => s + (state.answers[i] === q.answer ? 1 : 0), 0);
 
     function render() {
       const i = state.cur;
       const q = QUIZ[i];
       const chosen = state.answers[i];
+      const answered = Object.keys(state.answers).length;
 
       $('#dots').replaceChildren(...QUIZ.map((qq, k) => {
-        let cls = 'qdot';
-        if (state.unlocked && state.answers[k] != null) cls += state.answers[k] === qq.answer ? ' right' : ' wrong';
-        else if (state.answers[k] != null) cls += ' done';
-        if (k === i) cls += ' cur';
+        let cls = 'btn btn-circle btn-xs';
+        if (state.unlocked && state.answers[k] != null) cls += state.answers[k] === qq.answer ? ' btn-success' : ' btn-error';
+        else if (state.answers[k] != null) cls += ' btn-primary';
+        else cls += ' btn-outline';
+        if (k === i) cls += ' ring-2 ring-offset-2 ring-neutral';
         return h('button', { class: cls, onclick: () => { state.cur = k; save(); render(); } }, k + 1);
       }));
 
       $('#qnum').textContent = `PERGUNTA ${i + 1} DE ${QUIZ.length}`;
       $('#qtext').textContent = q.q;
+      $('#qprog').value = answered; $('#qprog').max = QUIZ.length;
       $('#opts').replaceChildren(...q.options.map((txt, k) => {
         let cls = `opt o${k}`;
         if (chosen != null) cls += k === chosen ? ' chosen' : ' dim';
@@ -93,7 +107,8 @@
       $('#result').classList.toggle('hidden', !state.unlocked);
       if (state.unlocked) {
         const s = score();
-        $('#score').textContent = `${s} / ${QUIZ.length}`;
+        $('#score').textContent = `${s}/${QUIZ.length}`;
+        $('#score-desc').textContent = s === QUIZ.length ? 'Gabaritou! Melhor amigo(a) do casal 🏆' : s >= QUIZ.length * 0.7 ? 'Conhece a gente de verdade 💕' : 'Bora ler o jornal do casamento 😅';
         $('#proof').textContent = proof('quiz', player.id, s);
         $('#proof-who').textContent = `${player.name} · ${player.id}`;
       }
@@ -103,7 +118,6 @@
       if (state.answers[state.cur] != null || state.unlocked) return;
       state.answers[state.cur] = k;
       save(); sfx.pop(); vibrate(20); render();
-      // avança para a próxima sem resposta
       setTimeout(() => {
         const nextOpen = QUIZ.findIndex((_, j) => j > state.cur && state.answers[j] == null);
         if (nextOpen >= 0) { state.cur = nextOpen; save(); render(); }

@@ -138,10 +138,18 @@ export function h(tag, attrs = {}, ...children) {
   return el;
 }
 
+// Selo do convidado (DaisyUI badge) — leva de volta ao catálogo
 export function playerBadge(player) {
-  return h('a', { class: 'badge-player', href: './', title: 'Voltar aos jogos' },
-    h('span', { class: 'badge-name' }, player.name),
-    h('span', { class: 'badge-id' }, player.id));
+  return h('a', { class: 'badge badge-lg gap-2 bg-base-100 border-base-300 shadow-sm py-4 pl-3 pr-1 no-underline', href: './', title: 'Voltar aos jogos' },
+    h('span', { class: 'max-w-[9rem] truncate font-bold' }, player.name),
+    h('span', { class: 'badge badge-primary font-mono tracking-widest' }, player.id));
+}
+
+// Topo padrão das páginas de jogo: voltar + selo
+export function topbar(player) {
+  return h('div', { class: 'flex items-center justify-between gap-3 mb-2' },
+    h('a', { class: 'btn btn-ghost btn-sm', href: './' }, '‹ Jogos'),
+    playerBadge(player));
 }
 
 // ---------- som (Web Audio, sem arquivos) ----------
@@ -178,27 +186,11 @@ export const sfx = {
   go: () => tone(880, 0.35, 'square', 0.14),
 };
 
-// ---------- confete ----------
+// ---------- comemoração (p5.js: corações + confete) ----------
 
-let confettiLib;
 export async function confetti(opts = {}) {
-  try {
-    if (!confettiLib) {
-      await new Promise((res, rej) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js';
-        s.onload = res; s.onerror = rej; document.head.append(s);
-      });
-      confettiLib = window.confetti;
-    }
-    const colors = ['#c2577a', '#f3b6c8', '#e9c46a', '#8aa58a', '#ffffff'];
-    const big = opts.big;
-    confettiLib({ particleCount: big ? 220 : 90, spread: big ? 120 : 70, origin: { y: 0.65 }, colors, scalar: big ? 1.4 : 1 });
-    if (big) {
-      setTimeout(() => confettiLib({ particleCount: 120, angle: 60, spread: 70, origin: { x: 0 }, colors, scalar: 1.3 }), 250);
-      setTimeout(() => confettiLib({ particleCount: 120, angle: 120, spread: 70, origin: { x: 1 }, colors, scalar: 1.3 }), 400);
-    }
-  } catch { /* sem rede: segue sem confete */ }
+  const { celebrate } = await import('./p5fx.js');
+  return celebrate(opts);
 }
 
 // ---------- utilidades ----------
@@ -213,7 +205,7 @@ export function vibrate(pattern = 30) {
 export function onKey(map) {
   window.addEventListener('keydown', (e) => {
     if (e.target.closest('input, textarea, select')) return;
-    if (document.querySelector('.modal')) return;
+    if (document.querySelector('dialog[open]')) return;
     const fn = map[e.key] || map[e.code];
     if (fn) { e.preventDefault(); fn(e); }
   });

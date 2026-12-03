@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="fla">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
   <title>Fla ou Seiji? · Telão</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../shared/tw.js"></script>
   <link rel="stylesheet" href="../shared/games.css">
 </head>
 <body>
@@ -18,14 +20,14 @@
 
     <div class="screen-bottom">
       <div class="controls">
-        <button class="btn ghost small" id="prev">‹ <span class="kbd">←</span></button>
-        <button class="btn" id="count">3, 2, 1… <span class="kbd">espaço</span></button>
-        <button class="btn" id="r-fla">Fla <span class="kbd">F</span></button>
-        <button class="btn" id="r-seiji">Seiji <span class="kbd">S</span></button>
-        <button class="btn gold" id="r-both">Os dois <span class="kbd">D</span></button>
-        <button class="btn ghost small" id="next">Próxima <span class="kbd">→</span></button>
+        <button class="btn btn-ghost btn-sm" id="prev">‹ <kbd class="kbd">←</kbd></button>
+        <button class="btn btn-neutral" id="count">3, 2, 1… <kbd class="kbd">espaço</kbd></button>
+        <button class="btn text-white border-0" id="r-fla">Fla <kbd class="kbd">F</kbd></button>
+        <button class="btn text-white border-0" id="r-seiji">Seiji <kbd class="kbd">S</kbd></button>
+        <button class="btn btn-secondary" id="r-both">Os dois <kbd class="kbd">D</kbd></button>
+        <button class="btn btn-ghost btn-sm" id="next">Próxima <kbd class="kbd">→</kbd></button>
       </div>
-      <span><span class="kbd">Esc</span> painel</span>
+      <span><kbd class="kbd kbd-sm">Esc</kbd> painel</span>
     </div>
   </div>
 
@@ -42,11 +44,12 @@
 
     $('#r-fla').style.background = COUPLE.fla.color;
     $('#r-seiji').style.background = COUPLE.seiji.color;
+    Object.values(COUPLE).forEach((c) => c.photos.forEach((p) => { new Image().src = p; }));
 
     function showPrompt() {
       $('#progress').textContent = `${state.i + 1} de ${PADDLE_PROMPTS.length}`;
       $('#stage').replaceChildren(h('div', {},
-        h('div', { class: 'muted serif', style: { fontSize: '4vh', fontStyle: 'italic' } }, 'Quem é mais provável…'),
+        h('div', { class: 'opacity-70 font-serif italic', style: { fontSize: '4vh' } }, 'Quem é mais provável…'),
         h('div', { class: 'prompt-text' }, PADDLE_PROMPTS[state.i])));
     }
 
@@ -63,9 +66,12 @@
       busy = false;
     }
 
+    // uma foto diferente a cada revelação
+    const pickPhoto = (c) => c.photos[(state.i + c.name.length) % c.photos.length];
+
     function face(c) {
       return h('div', {},
-        h('div', { class: 'reveal-face', style: { backgroundImage: `url(${c.photo})`, borderColor: c.color } }),
+        h('div', { class: 'reveal-face', style: { backgroundImage: `url(${pickPhoto(c)})`, borderColor: c.color } }),
         h('div', { class: 'reveal-name', style: { color: c.color } }, c.name));
     }
 
@@ -78,7 +84,7 @@
       $('#stage').replaceChildren(h('div', {},
         h('div', { class: 'prompt-text', style: { fontSize: '4.5vh', marginBottom: '3vh' } }, PADDLE_PROMPTS[state.i]),
         h('div', { class: 'reveal-split' }, ...faces),
-        who === 'both' ? h('div', { class: 'serif', style: { fontSize: '4vh', marginTop: '1vh' } }, 'Os dois! 💞') : null));
+        who === 'both' ? h('div', { class: 'font-serif', style: { fontSize: '4vh', marginTop: '1vh' } }, 'Os dois! 💞') : null));
       sfx.fanfare(); confetti();
       busy = false;
     }

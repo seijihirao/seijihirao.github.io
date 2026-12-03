@@ -1,47 +1,59 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="fla">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Telão · Fla & Seiji</title>
+  <title>Telão · Jogos Fla & Seiji</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../shared/tw.js"></script>
   <link rel="stylesheet" href="../shared/games.css">
 </head>
 <body>
-  <main class="wrap" style="max-width:1100px">
-    <h1 class="title">Telão dos Jogos</h1>
-    <p class="subtitle">Abra no computador ligado ao telão · <span class="kbd">F</span> tela cheia · <span class="kbd">Esc</span> volta aqui</p>
+  <main class="relative z-10 mx-auto max-w-6xl p-6 flex flex-col gap-6">
+    <header class="flex items-center gap-4">
+      <img src="../../assets/monograma-iniciais.png" alt="" class="w-16" onerror="this.remove()">
+      <div>
+        <h1 class="font-script text-6xl text-[#8f3555] leading-none">Painel do telão</h1>
+        <p class="opacity-70 font-serif italic" id="event"></p>
+      </div>
+      <div class="ml-auto hidden lg:flex gap-2 text-sm opacity-70 items-center">
+        Nas telas: <kbd class="kbd kbd-sm">F</kbd> tela cheia · <kbd class="kbd kbd-sm">Esc</kbd> volta aqui
+      </div>
+    </header>
 
-    <section id="panel" style="display:grid;gap:22px">
-      <div class="card" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
-        <div class="qr-box" id="qr"></div>
-        <div style="flex:1;min-width:240px" class="stack">
-          <div class="serif" style="font-size:26px;font-weight:700">Convidados entram por aqui</div>
-          <div class="muted" id="join-url" style="font-size:18px;word-break:break-all"></div>
-          <a class="btn gold" href="entrar.html">📺 Mostrar QR no telão</a>
+    <div class="grid gap-6 lg:grid-cols-[1fr_2fr]">
+      <!-- QR -->
+      <section class="card bg-base-100 card-soft">
+        <div class="card-body items-center text-center">
+          <h2 class="card-title font-serif">Convidados entram por aqui</h2>
+          <div id="qr" class="bg-white p-3 rounded-xl"></div>
+          <code class="text-xs break-all opacity-70" id="join-url"></code>
+          <a class="btn btn-primary btn-block" href="entrar.html">📱 Mostrar QR gigante</a>
         </div>
-      </div>
+      </section>
 
-      <div class="admin-grid">
-        <a class="game-tile" href="bingo.html"><span class="game-emoji">🎱</span><div><h3>Bingo</h3><p>Sorteio com roleta + conferência da cartela pelo código</p></div></a>
-        <a class="game-tile" href="quiz.html"><span class="game-emoji">❓</span><div><h3>Quiz do Casal</h3><p>Perguntas com cronômetro e código de gabarito no final</p></div></a>
-        <a class="game-tile" href="flaouseiji.html"><span class="game-emoji">🙋</span><div><h3>Fla ou Seiji?</h3><p>Pergunta, contagem 3-2-1 e revelação</p></div></a>
-        <a class="game-tile" href="stop.html"><span class="game-emoji">✋</span><div><h3>Stop</h3><p>Sorteio da letra, categorias e cronômetro</p></div></a>
-        <a class="game-tile" href="linha.html"><span class="game-emoji">🧭</span><div><h3>Linha do Tempo</h3><p>Revela a nossa história passo a passo</p></div></a>
-        <a class="game-tile" href="roleta.html"><span class="game-emoji">🎡</span><div><h3>Roleta de Convidados</h3><p>Sorteia alguém da lista para as dinâmicas</p></div></a>
-      </div>
+      <!-- Jogos -->
+      <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" id="tiles"></section>
+    </div>
 
-      <div class="card stack">
-        <h2 class="serif" style="margin:0">✅ Conferir comprovante</h2>
-        <p class="muted" style="margin:0">Para Quiz, Linha do Tempo e Stop: o celular mostra pontuação + código. Digite aqui para ver se bate. (Bingo é conferido na tela do Bingo.)</p>
-        <form id="verify" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end">
-          <select id="v-game" class="field"></select>
-          <input id="v-id" class="field code-field" placeholder="CÓDIGO DA PESSOA" maxlength="5" autocomplete="off">
-          <input id="v-score" class="field" placeholder="Pontuação (ex.: 12 ou 10 · 47s)" autocomplete="off">
-          <input id="v-code" class="field code-field" placeholder="COMPROVANTE" maxlength="4" autocomplete="off">
-          <button class="btn" type="submit">Conferir</button>
+    <!-- Verificador -->
+    <section class="card bg-base-100 card-soft">
+      <div class="card-body">
+        <h2 class="card-title font-serif">🔍 Conferir comprovante</h2>
+        <p class="text-sm opacity-70 -mt-1">O convidado mostra o código dele, a pontuação e o comprovante. Para o Bingo, use “Conferir cartela” na tela do bingo.</p>
+        <form id="verify" class="grid gap-3 md:grid-cols-[auto_1fr_1fr_1fr_auto] items-end">
+          <label class="form-control"><div class="label"><span class="label-text">Jogo</span></div>
+            <select id="v-game" class="select select-bordered"></select></label>
+          <label class="form-control"><div class="label"><span class="label-text">Código do convidado</span></div>
+            <input id="v-id" class="input input-bordered code-input" maxlength="5" required></label>
+          <label class="form-control"><div class="label"><span class="label-text">Pontuação <small class="opacity-60">(Linha: acertos-segundos, ex. 8-42)</small></span></div>
+            <input id="v-score" class="input input-bordered" required></label>
+          <label class="form-control"><div class="label"><span class="label-text">Comprovante</span></div>
+            <input id="v-code" class="input input-bordered code-input" maxlength="6" required></label>
+          <button class="btn btn-secondary" type="submit">Conferir</button>
         </form>
-        <div id="v-out" class="verdict" style="font-size:28px"></div>
+        <div id="v-out" role="alert" class="alert hidden mt-2"></div>
       </div>
     </section>
   </main>
@@ -49,20 +61,36 @@
   <script type="module">
     import { $, h, sfx, normalizeId } from '../shared/core.js';
     import { proof, PROOF_GAMES } from '../shared/logic.js';
+    import { CATALOG, EVENT } from '../shared/data.js';
     import { renderQr, joinUrl } from './screen.js';
+    import { ambient } from '../shared/p5fx.js';
 
+    $('#event').textContent = `${EVENT.name} · ${EVENT.wedding}`;
     $('#join-url').textContent = joinUrl();
     renderQr($('#qr'), 200);
+
+    const tiles = [
+      ...CATALOG.map((g) => ({ ...g, cover: '../' + g.cover })),
+      { href: 'roleta.html', emoji: '🎡', title: 'Roleta de Nomes', blurb: 'Sorteio de convidados para brindes e desafios.', cover: '../assets/photos/trip-titlis2.jpg', mode: 'extra' },
+    ];
+    $('#tiles').replaceChildren(...tiles.map((g) => h('a', { class: 'card bg-base-100 card-soft image-full gcard no-underline', href: g.href },
+      h('figure', {}, h('img', { src: g.cover, alt: '', class: 'object-cover w-full h-full' })),
+      h('div', { class: 'card-body p-5 justify-end' },
+        h('div', { class: 'text-4xl' }, g.emoji),
+        h('h3', { class: 'card-title font-serif' }, g.title),
+        h('p', { class: 'text-sm opacity-90 flex-none' }, g.blurb)))));
 
     $('#v-game').append(...Object.entries(PROOF_GAMES).map(([k, v]) => h('option', { value: k }, v)));
     $('#verify').addEventListener('submit', (e) => {
       e.preventDefault();
-      const ok = proof($('#v-game').value, $('#v-id').value, $('#v-score').value) === normalizeId($('#v-code').value);
+      const ok = proof($('#v-game').value, $('#v-id').value, $('#v-score').value.trim()) === normalizeId($('#v-code').value);
       const out = $('#v-out');
-      out.className = 'verdict ' + (ok ? 'ok' : 'no');
+      out.className = 'alert mt-2 text-lg font-bold ' + (ok ? 'alert-success' : 'alert-error');
       out.textContent = ok ? '✓ Comprovante válido!' : '✗ Não confere — confira código e pontuação';
       ok ? sfx.ding() : sfx.buzz();
     });
+
+    ambient({ count: 14 });
   </script>
 </body>
 </html>

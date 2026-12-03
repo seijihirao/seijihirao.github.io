@@ -1,5 +1,6 @@
 // Utilidades das telas do telão
 import { h } from '../shared/core.js';
+import { ambient } from '../shared/p5fx.js';
 
 export function joinUrl() {
   return new URL('../', location.href).href;
@@ -27,23 +28,25 @@ export async function renderQr(el, size = 180, text = joinUrl()) {
   }
 }
 
-// Modo telão + atalho Esc → volta pro painel
-export function screenSetup() {
+// Modo telão: fundo animado (p5), Esc → painel, F → tela cheia
+export function screenSetup({ petals = true } = {}) {
   document.body.classList.add('screen');
+  if (petals) ambient({ count: 34 });
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !document.querySelector('.modal')) location.href = './';
+    if (e.key === 'Escape' && !document.querySelector('dialog[open]')) location.href = './';
     if (e.key === 'f' && !e.target.closest('input, textarea')) {
       document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
     }
   });
 }
 
+// Modal DaisyUI (<dialog class="modal">). Esc ou clique fora fecha.
 export function modal(...children) {
-  const m = h('div', { class: 'modal' }, h('div', { class: 'panel' }, ...children));
-  const close = () => m.remove();
-  m.addEventListener('click', (e) => { if (e.target === m) close(); });
-  const esc = (e) => { if (e.key === 'Escape') { close(); window.removeEventListener('keydown', esc, true); e.stopPropagation(); } };
-  window.addEventListener('keydown', esc, true);
-  document.body.append(m);
-  return { el: m, close };
+  const dlg = h('dialog', { class: 'modal' },
+    h('div', { class: 'modal-box' }, ...children),
+    h('form', { method: 'dialog', class: 'modal-backdrop' }, h('button', {}, 'fechar')));
+  document.body.append(dlg);
+  dlg.addEventListener('close', () => dlg.remove());
+  dlg.showModal();
+  return { el: dlg, close: () => dlg.close() };
 }

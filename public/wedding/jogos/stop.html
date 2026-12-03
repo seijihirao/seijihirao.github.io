@@ -1,69 +1,80 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="fla">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fbf6ef">
   <title>Stop · Fla & Seiji</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="shared/tw.js"></script>
   <link rel="stylesheet" href="shared/games.css">
 </head>
 <body>
-  <main class="wrap">
-    <div class="topbar"><a class="back" href="./">‹ Jogos</a><span id="badge"></span></div>
-    <h1 class="title" style="font-size:50px">Stop!</h1>
+  <main class="mx-auto max-w-lg px-4 pb-12 pt-3">
+    <div id="top"></div>
+    <h1 class="title text-6xl mt-2 mb-3">Stop!</h1>
 
     <!-- 1. escolher a letra -->
-    <section id="pick" class="stack hidden">
-      <p class="subtitle" style="margin:0">Toque na letra que saiu no telão</p>
-      <div class="letters" id="letters"></div>
+    <section id="pick" class="flex flex-col gap-3 hidden">
+      <p class="text-center font-serif italic opacity-70">Toque na letra que saiu no telão</p>
+      <div class="grid grid-cols-5 gap-2" id="letters"></div>
     </section>
 
     <!-- 2. jogar -->
-    <section id="play" class="stack hidden">
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <div class="stop-letter" id="play-letter" style="font-size:64px"></div>
-        <span class="timer-pill" id="timer"></span>
+    <section id="play" class="flex flex-col gap-3 hidden">
+      <div class="flex items-center justify-between">
+        <div class="font-serif font-bold text-7xl text-primary leading-none" id="play-letter"></div>
+        <span class="countdown font-mono text-3xl badge badge-neutral badge-lg h-auto py-2 px-4" id="timer">
+          <span id="t-min" style="--value:1"></span>:<span id="t-sec" style="--value:30"></span>
+        </span>
       </div>
-      <form id="play-form" class="card stack"></form>
-      <button class="btn block" id="stop-btn" style="font-size:22px">✋ STOP!</button>
-      <p class="center muted" style="font-size:13px">Aperte quando o telão gritar STOP (ou quando terminar).</p>
+      <form id="play-form" class="card bg-base-100 card-soft"><div class="card-body p-4 gap-3" id="fields"></div></form>
+      <button class="btn btn-error btn-lg btn-block text-xl" id="stop-btn">✋ STOP!</button>
+      <p class="text-center text-xs opacity-60">Aperte quando o telão gritar STOP (ou quando terminar).</p>
     </section>
 
     <!-- 3. pontuar -->
-    <section id="score" class="stack hidden">
-      <p class="subtitle" style="margin:0">Hora de conferir com a sua mesa!<br><small>10 = só você escreveu · 5 = alguém repetiu · 0 = não vale</small></p>
-      <div class="card stack" id="score-list"></div>
-      <button class="btn block sage" id="save-round">Salvar rodada</button>
+    <section id="score" class="flex flex-col gap-3 hidden">
+      <div role="alert" class="alert">
+        <span>Hora de conferir com a sua mesa!<br><small>10 = só você escreveu · 5 = alguém repetiu · 0 = não vale</small></span>
+      </div>
+      <div class="card bg-base-100 card-soft"><div class="card-body p-4 gap-4" id="score-list"></div></div>
+      <button class="btn btn-accent btn-block" id="save-round">Salvar rodada</button>
     </section>
 
     <!-- total -->
-    <section class="stack" style="margin-top:18px">
-      <div class="proof stack">
-        <div class="muted" style="font-weight:800">TOTAL</div>
-        <div class="big" id="total">0</div>
-        <div class="muted" id="rounds-info" style="font-size:14px"></div>
-        <div class="code" id="proof"></div>
-        <div style="font-weight:700" id="proof-who"></div>
+    <section class="mt-5 flex flex-col gap-3">
+      <div class="stats stats-vertical w-full bg-base-100 card-soft text-center">
+        <div class="stat">
+          <div class="stat-title">Total</div>
+          <div class="stat-value text-primary font-serif text-5xl" id="total">0</div>
+          <div class="stat-desc" id="rounds-info"></div>
+        </div>
+        <div class="stat" id="proof-box">
+          <div class="stat-title">Comprovante para os noivos</div>
+          <div class="stat-value font-mono tracking-[.3em]" id="proof"></div>
+          <div class="stat-desc font-bold" id="proof-who"></div>
+        </div>
       </div>
-      <button class="btn ghost small block" id="reset">Zerar meu Stop</button>
+      <button class="btn btn-ghost btn-sm" id="reset">Zerar meu Stop</button>
     </section>
   </main>
 
   <script type="module">
-    import { requirePlayer, playerBadge, store, h, $, sfx, vibrate } from './shared/core.js';
+    import { requirePlayer, topbar, store, h, $, sfx, vibrate } from './shared/core.js';
     import { proof } from './shared/logic.js';
     import { STOP_CATEGORIES, STOP_LETTERS, STOP_SECONDS } from './shared/data.js';
 
     const player = requirePlayer();
-    $('#badge').append(playerBadge(player));
+    $('#top').append(topbar(player));
     const KEY = 'stop:' + player.id;
     const state = store.get(KEY, { rounds: [], current: null });
     const save = () => store.set(KEY, state);
     let tick;
 
     const strip = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toUpperCase();
-
-    function total() { return state.rounds.reduce((s, r) => s + r.points, 0); }
+    const total = () => state.rounds.reduce((s, r) => s + r.points, 0);
 
     function render() {
       const cur = state.current;
@@ -75,33 +86,35 @@
       if (!cur) {
         const used = new Set(state.rounds.map((r) => r.letter));
         $('#letters').replaceChildren(...STOP_LETTERS.map((L) =>
-          h('button', { style: used.has(L) ? { opacity: .35 } : null, onclick: () => start(L) }, L)));
+          h('button', { class: 'btn btn-lg font-serif text-2xl ' + (used.has(L) ? 'btn-disabled opacity-40' : 'bg-base-100'), onclick: () => start(L) }, L)));
       } else if (cur.phase === 'play') {
         $('#play-letter').textContent = cur.letter;
-        const form = $('#play-form');
-        if (form.dataset.letter !== cur.letter) {
-          form.dataset.letter = cur.letter;
-          form.replaceChildren(...STOP_CATEGORIES.map((cat, i) => h('div', { class: 'stop-row' },
-            h('label', { for: 'c' + i }, cat),
+        const fields = $('#fields');
+        if (fields.dataset.letter !== cur.letter) {
+          fields.dataset.letter = cur.letter;
+          fields.replaceChildren(...STOP_CATEGORIES.map((cat, i) => h('label', { class: 'form-control w-full' },
+            h('div', { class: 'label py-1' }, h('span', { class: 'label-text font-bold' }, cat)),
             h('input', {
-              id: 'c' + i, class: 'field', autocomplete: 'off', autocapitalize: 'words', placeholder: cur.letter + '…',
+              id: 'c' + i, class: 'input input-bordered w-full', autocomplete: 'off', autocapitalize: 'words', placeholder: cur.letter + '…',
               value: cur.answers[i] || '', oninput: (e) => { cur.answers[i] = e.target.value; save(); },
             }))));
         }
         const upd = () => {
           const left = Math.max(0, STOP_SECONDS - Math.floor((Date.now() - cur.startedAt) / 1000));
-          $('#timer').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-          if (left === 0) { clearInterval(tick); $('#timer').textContent = 'tempo!'; }
+          $('#t-min').style.setProperty('--value', Math.floor(left / 60));
+          $('#t-sec').style.setProperty('--value', left % 60);
+          $('#timer').classList.toggle('badge-error', left <= 10);
+          if (left === 0) clearInterval(tick);
         };
         upd(); tick = setInterval(upd, 1000);
       } else {
         $('#score-list').replaceChildren(...STOP_CATEGORIES.map((cat, i) => {
           const ans = (cur.answers[i] || '').trim();
-          return h('div', { class: 'stop-row' },
-            h('label', {}, cat),
-            h('div', { style: { fontWeight: 800, fontSize: '18px', color: ans ? 'var(--ink)' : 'var(--ink-soft)' } }, ans || '—'),
-            ans ? h('div', { class: 'score-pick' }, ...[10, 5, 0].map((v) =>
-              h('button', { class: cur.scores[i] === v ? 'on' : '', onclick: () => { cur.scores[i] = v; save(); render(); } }, v))) : null);
+          return h('div', { class: 'flex flex-col gap-1' },
+            h('span', { class: 'text-xs font-bold opacity-60' }, cat),
+            h('span', { class: 'font-bold text-lg ' + (ans ? '' : 'opacity-40') }, ans || '—'),
+            ans ? h('div', { class: 'join w-full' }, ...[10, 5, 0].map((v) =>
+              h('button', { class: 'btn btn-sm join-item flex-1 ' + (cur.scores[i] === v ? 'btn-primary' : ''), onclick: () => { cur.scores[i] = v; save(); render(); } }, v))) : null);
         }));
       }
 
@@ -109,30 +122,27 @@
       $('#rounds-info').textContent = state.rounds.length
         ? `${state.rounds.length} rodada(s): ${state.rounds.map((r) => `${r.letter} ${r.points}`).join(' · ')}`
         : 'Nenhuma rodada ainda';
+      $('#proof-box').classList.toggle('hidden', !state.rounds.length);
       $('#proof').textContent = state.rounds.length ? proof('stop', player.id, total()) : '';
-      $('#proof-who').textContent = state.rounds.length ? `${player.name} · ${player.id}` : '';
+      $('#proof-who').textContent = `${player.name} · ${player.id}`;
     }
 
+    let pending;
     function start(letter) {
-      if (state.rounds.some((r) => r.letter === letter) && !confirmAgain(letter)) return;
+      if (state.rounds.some((r) => r.letter === letter)) {
+        if (pending !== letter) { pending = letter; setTimeout(() => { pending = null; }, 2500); vibrate(60); return; }
+        pending = null;
+      }
       state.current = { letter, startedAt: Date.now(), answers: {}, scores: {}, phase: 'play' };
       save(); sfx.go(); vibrate(30); render();
       setTimeout(() => $('#c0')?.focus(), 50);
     }
 
-    // Letra repetida: precisa tocar duas vezes
-    let pending;
-    function confirmAgain(letter) {
-      if (pending === letter) { pending = null; return true; }
-      pending = letter; setTimeout(() => { pending = null; }, 2500);
-      vibrate(60);
-      return false;
-    }
+    $('#play-form').addEventListener('submit', (e) => e.preventDefault());
 
     $('#stop-btn').addEventListener('click', () => {
       const cur = state.current;
       cur.phase = 'score';
-      // sugestão: começa com a letra certa = 10, senão 0
       STOP_CATEGORIES.forEach((_, i) => {
         const a = strip(cur.answers[i] || '');
         if (a) cur.scores[i] = a.startsWith(cur.letter) ? 10 : 0;
@@ -151,12 +161,13 @@
 
     let armed;
     $('#reset').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
       if (!armed) {
-        e.target.textContent = 'Toque de novo para zerar';
-        armed = setTimeout(() => { armed = null; e.target.textContent = 'Zerar meu Stop'; }, 3000);
+        btn.textContent = 'Toque de novo para zerar'; btn.classList.add('btn-error');
+        armed = setTimeout(() => { armed = null; btn.textContent = 'Zerar meu Stop'; btn.classList.remove('btn-error'); }, 3000);
         return;
       }
-      clearTimeout(armed); armed = null; e.target.textContent = 'Zerar meu Stop';
+      clearTimeout(armed); armed = null; btn.textContent = 'Zerar meu Stop'; btn.classList.remove('btn-error');
       state.rounds = []; state.current = null; save(); render();
     });
 

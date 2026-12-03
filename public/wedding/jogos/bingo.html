@@ -1,47 +1,55 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="fla">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fbf6ef">
   <title>Bingo · Fla & Seiji</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="shared/tw.js"></script>
   <link rel="stylesheet" href="shared/games.css">
 </head>
 <body>
-  <main class="wrap">
-    <div class="topbar"><a class="back" href="./">‹ Jogos</a><span id="badge"></span></div>
-    <h1 class="title" style="font-size:44px">Bingo da Nossa História</h1>
-    <p class="subtitle" style="margin-bottom:14px">Quando um momento sair no telão, toque nele.</p>
+  <main class="mx-auto max-w-lg px-4 pb-12 pt-3">
+    <div id="top"></div>
+    <h1 class="title text-5xl mt-2">Bingo da Nossa História</h1>
+    <p class="text-center font-serif italic opacity-70 mb-4">Quando um momento sair no telão, toque nele.</p>
 
-    <div class="card" style="padding:12px">
-      <div class="bingo-head"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
-      <div class="bingo-grid" id="grid"></div>
+    <div class="card bg-base-100 card-soft">
+      <div class="card-body p-3">
+        <div class="grid grid-cols-5 gap-1.5 mb-1">
+          <span class="font-script text-4xl text-center text-[#8f3555]">B</span><span class="font-script text-4xl text-center text-[#8f3555]">I</span><span class="font-script text-4xl text-center text-[#8f3555]">N</span><span class="font-script text-4xl text-center text-[#8f3555]">G</span><span class="font-script text-4xl text-center text-[#8f3555]">O</span>
+        </div>
+        <div class="bingo-grid" id="grid"></div>
+      </div>
     </div>
 
-    <div class="stack" style="margin-top:16px">
-      <button id="call" class="btn block gold">🎉 BINGO!</button>
-      <button id="clear" class="btn block ghost small">Desmarcar tudo</button>
+    <div class="flex flex-col gap-3 mt-4">
+      <button id="call" class="btn btn-secondary btn-lg btn-block">🎉 BINGO!</button>
+      <button id="clear" class="btn btn-ghost btn-sm">Desmarcar tudo</button>
     </div>
-    <p class="center muted" style="font-size:13px">Cartela <b id="cid"></b> · ela é só sua e o telão consegue conferir.</p>
+    <p class="text-center text-xs opacity-60 mt-2">Cartela <b id="cid"></b> · ela é só sua e o telão consegue conferir.</p>
   </main>
 
-  <div id="win" class="overlay hidden">
-    <div class="card center stack">
-      <div class="script" style="font-size:72px;color:var(--rose-deep);line-height:1">Bingo!</div>
-      <div class="serif" id="win-name" style="font-size:26px;font-weight:700"></div>
-      <div class="muted">Mostre este código para os noivos conferirem:</div>
-      <div class="proof"><div class="code" id="win-id" style="font-size:48px"></div></div>
-      <button class="btn ghost block" id="win-close">Voltar para a cartela</button>
+  <dialog id="win" class="modal">
+    <div class="modal-box text-center">
+      <div class="font-script text-7xl text-[#8f3555] leading-none">Bingo!</div>
+      <div class="font-serif text-2xl font-bold mt-2" id="win-name"></div>
+      <p class="opacity-70 mt-1">Mostre este código para os noivos conferirem:</p>
+      <div class="badge badge-primary badge-lg font-mono tracking-[.3em] text-5xl h-auto py-4 px-6 my-4" id="win-id"></div>
+      <form method="dialog"><button class="btn btn-ghost btn-block">Voltar para a cartela</button></form>
     </div>
-  </div>
+    <form method="dialog" class="modal-backdrop"><button>fechar</button></form>
+  </dialog>
 
   <script type="module">
-    import { requirePlayer, playerBadge, store, h, $, sfx, vibrate, confetti } from './shared/core.js';
+    import { requirePlayer, topbar, store, h, $, sfx, vibrate, confetti } from './shared/core.js';
     import { bingoCard, bingoWin, FREE, itemById } from './shared/logic.js';
     import { BINGO_CENTER } from './shared/data.js';
 
     const player = requirePlayer();
-    $('#badge').append(playerBadge(player));
+    $('#top').append(topbar(player));
     $('#cid').textContent = player.id;
 
     const card = bingoCard(player.id);
@@ -49,7 +57,7 @@
     let marks = new Set(store.get(key, []));
     const grid = $('#grid');
 
-    function isOn(i) { return card[i] === FREE || marks.has(i); }
+    const isOn = (i) => card[i] === FREE || marks.has(i);
 
     function render() {
       grid.replaceChildren(...card.map((id, i) => {
@@ -61,8 +69,7 @@
           onclick: free ? null : () => toggle(i),
         }, h('span', { class: 'e' }, item.emoji), item.label);
       }));
-      const win = bingoWin(isOn, 'linha');
-      (win || []).forEach((i) => grid.children[i].classList.add('win'));
+      (bingoWin(isOn, 'linha') || []).forEach((i) => grid.children[i].classList.add('win'));
     }
 
     function toggle(i) {
@@ -77,19 +84,21 @@
     $('#call').addEventListener('click', () => {
       $('#win-name').textContent = player.name;
       $('#win-id').textContent = player.id;
-      $('#win').classList.remove('hidden');
+      $('#win').showModal();
       sfx.fanfare(); confetti({ big: true }); vibrate([100, 50, 100]);
     });
-    $('#win-close').addEventListener('click', () => $('#win').classList.add('hidden'));
+
     let armed;
     $('#clear').addEventListener('click', (e) => {
       if (!marks.size) return;
+      const btn = e.currentTarget;
       if (!armed) {
-        e.target.textContent = 'Toque de novo para desmarcar tudo';
-        armed = setTimeout(() => { armed = null; e.target.textContent = 'Desmarcar tudo'; }, 3000);
+        btn.textContent = 'Toque de novo para desmarcar tudo';
+        btn.classList.add('btn-error');
+        armed = setTimeout(() => { armed = null; btn.textContent = 'Desmarcar tudo'; btn.classList.remove('btn-error'); }, 3000);
         return;
       }
-      clearTimeout(armed); armed = null; e.target.textContent = 'Desmarcar tudo';
+      clearTimeout(armed); armed = null; btn.textContent = 'Desmarcar tudo'; btn.classList.remove('btn-error');
       marks = new Set(); store.set(key, []); render();
     });
 

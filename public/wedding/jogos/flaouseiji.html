@@ -1,50 +1,62 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="fla">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fbf6ef">
   <title>Fla ou Seiji? · Jogos</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="shared/tw.js"></script>
   <link rel="stylesheet" href="shared/games.css">
 </head>
 <body>
-  <main class="wrap">
-    <div class="topbar"><a class="back" href="./">‹ Jogos</a><span id="badge"></span></div>
-    <h1 class="title" style="font-size:50px">Fla ou Seiji?</h1>
-    <p class="subtitle">Leia a pergunta no telão. Quando ele mandar, escolha e <b>levante o celular</b>!</p>
+  <main class="mx-auto max-w-lg px-4 pb-12 pt-3">
+    <div id="top"></div>
+    <h1 class="title text-6xl mt-2">Fla ou Seiji?</h1>
+    <p class="text-center font-serif italic opacity-70 mb-4">Leia a pergunta no telão. No “Levantem!”, escolha e <b>erga o celular</b>!</p>
 
-    <div class="paddle-pick">
-      <button class="paddle-btn" id="pick-fla">Fla</button>
-      <button class="paddle-btn" id="pick-seiji">Seiji</button>
+    <div class="grid grid-cols-2 gap-3">
+      <button class="paddle-btn relative overflow-hidden" id="pick-fla">
+        <img id="ph-fla" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35">
+        <span class="relative">Fla</span>
+      </button>
+      <button class="paddle-btn relative overflow-hidden" id="pick-seiji">
+        <img id="ph-seiji" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35">
+        <span class="relative">Seiji</span>
+      </button>
     </div>
 
-    <div class="card stack center" style="margin-top:18px">
-      <div class="muted" style="font-weight:800;font-size:13px">SEU PLACAR (você mesmo conta)</div>
-      <div class="serif" style="font-size:40px;font-weight:700" id="pts">0</div>
-      <div style="display:flex;gap:10px">
-        <button class="btn sage" id="hit" style="flex:1">Acertei! +1</button>
-        <button class="btn ghost small" id="undo">−1</button>
+    <div class="stats w-full bg-base-100 card-soft mt-5">
+      <div class="stat place-items-center">
+        <div class="stat-title">Seu placar (você mesmo conta)</div>
+        <div class="stat-value font-serif text-5xl" id="pts">0</div>
+        <div class="stat-actions join">
+          <button class="btn btn-accent join-item" id="hit">Acertei! +1</button>
+          <button class="btn join-item" id="undo">−1</button>
+        </div>
       </div>
     </div>
   </main>
 
   <div id="full" class="paddle-full hidden">
     <div class="who" id="who"></div>
-    <div class="hint">toque para baixar a plaquinha</div>
+    <div class="absolute bottom-7 font-bold opacity-80">toque para baixar a plaquinha</div>
   </div>
 
   <script type="module">
-    import { requirePlayer, playerBadge, store, $, vibrate, sfx } from './shared/core.js';
+    import { requirePlayer, topbar, store, $, vibrate, sfx } from './shared/core.js';
     import { COUPLE } from './shared/data.js';
 
     const player = requirePlayer();
-    $('#badge').append(playerBadge(player));
+    $('#top').append(topbar(player));
     const KEY = 'paddle-pts:' + player.id;
     let pts = store.get(KEY, 0);
 
     for (const [k, c] of Object.entries(COUPLE)) {
       const b = $('#pick-' + k);
       b.style.background = c.color;
+      $('#ph-' + k).src = c.photos[0];
       b.addEventListener('click', () => raise(k));
     }
 

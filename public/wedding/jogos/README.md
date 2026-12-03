@@ -33,3 +33,9 @@ Observação: é tudo honestidade. Quem abrir o código-fonte consegue ver o gab
 Teste no celular e no computador do telão. Peça para ninguém usar aba anônima
 (o progresso fica no navegador). Estado do telão também fica no `localStorage`
 daquele computador, então recarregar a página não perde o sorteio.
+
+## Visual e efeitos
+
+- **DaisyUI 4** + Tailwind (CDN) com o tema `fla` (`shared/games.css`, `shared/tw.js`) — mesmas fontes e cores do site do casamento.
+- **p5.js** (`shared/p5fx.js`): pétalas e corações no fundo, explosão de corações nas comemorações, mural de polaroides no QR gigante (`admin/entrar.html`) e a roleta de nomes.
+- **Fotos**: versões leves em `assets/photos/` (geradas de `wedding/assets` com `sips -Z 560`). O mural, os momentos do bingo (`BINGO_PHOTOS`), a revelação do Fla ou Seiji e a linha do tempo usam essas fotos — edite em `shared/data.js`.
