@@ -1,84 +1,12 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="fla">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fbf6ef">
-  <title>Fla ou Seiji? · Jogos</title>
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="shared/tw.js"></script>
-  <link rel="stylesheet" href="shared/games.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jogos · Fla &amp; Seiji</title>
+  <!-- os jogos agora abrem dentro do álbum (index.html) -->
+  <meta http-equiv="refresh" content="0; url=./#flaouseiji">
+  <script>location.replace('./#flaouseiji');</script>
 </head>
-<body>
-  <main class="mx-auto max-w-lg px-4 pb-12 pt-3">
-    <div id="top"></div>
-    <h1 class="title text-6xl mt-2">Fla ou Seiji?</h1>
-    <p class="text-center font-serif italic opacity-70 mb-4">Leia a pergunta no telão. No “Levantem!”, escolha e <b>erga o celular</b>!</p>
-
-    <div class="grid grid-cols-2 gap-3">
-      <button class="paddle-btn relative overflow-hidden" id="pick-fla">
-        <img id="ph-fla" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35">
-        <span class="relative">Fla</span>
-      </button>
-      <button class="paddle-btn relative overflow-hidden" id="pick-seiji">
-        <img id="ph-seiji" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35">
-        <span class="relative">Seiji</span>
-      </button>
-    </div>
-
-    <div class="stats w-full bg-base-100 card-soft mt-5">
-      <div class="stat place-items-center">
-        <div class="stat-title">Seu placar (você mesmo conta)</div>
-        <div class="stat-value font-serif text-5xl" id="pts">0</div>
-        <div class="stat-actions join">
-          <button class="btn btn-accent join-item" id="hit">Acertei! +1</button>
-          <button class="btn join-item" id="undo">−1</button>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <div id="full" class="paddle-full hidden">
-    <div class="who" id="who"></div>
-    <div class="absolute bottom-7 font-bold opacity-80">toque para baixar a plaquinha</div>
-  </div>
-
-  <script type="module">
-    import { requirePlayer, topbar, store, $, vibrate, sfx } from './shared/core.js';
-    import { COUPLE } from './shared/data.js';
-
-    const player = requirePlayer();
-    $('#top').append(topbar(player));
-    const KEY = 'paddle-pts:' + player.id;
-    let pts = store.get(KEY, 0);
-
-    for (const [k, c] of Object.entries(COUPLE)) {
-      const b = $('#pick-' + k);
-      b.style.background = c.color;
-      $('#ph-' + k).src = c.photos[0];
-      b.addEventListener('click', () => raise(k));
-    }
-
-    async function raise(k) {
-      const c = COUPLE[k];
-      $('#full').style.background = c.color;
-      $('#who').textContent = c.name;
-      $('#full').classList.remove('hidden');
-      vibrate(40); sfx.pop();
-      try { await document.documentElement.requestFullscreen?.(); } catch { /* iOS */ }
-      try { await navigator.wakeLock?.request('screen'); } catch { /* ok */ }
-    }
-
-    $('#full').addEventListener('click', () => {
-      $('#full').classList.add('hidden');
-      if (document.fullscreenElement) document.exitFullscreen?.();
-    });
-
-    function show() { $('#pts').textContent = pts; store.set(KEY, pts); }
-    $('#hit').addEventListener('click', () => { pts++; show(); sfx.ding(); vibrate(20); });
-    $('#undo').addEventListener('click', () => { pts = Math.max(0, pts - 1); show(); });
-    show();
-  </script>
-</body>
+<body><a href="./#flaouseiji">Abrir no álbum</a></body>
 </html>

@@ -4,211 +4,349 @@
   <meta charset="UTF-8">
   <script>/* caminhos relativos precisam da barra final */ if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) location.replace(location.pathname + '/' + location.search + location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fbf6ef">
-  <meta name="description" content="Jogos da Pizzada rumo ao 05 · 12 — Fla & Seiji">
-  <title>Jogos · Fla & Seiji</title>
+  <meta name="theme-color" content="#c4aa88">
+  <meta name="description" content="Nosso álbum de jogos — Pizzada rumo ao 05 · 12 — Fla & Seiji">
+  <title>Nosso Álbum · Fla & Seiji</title>
   <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="shared/tw.js"></script>
   <link rel="stylesheet" href="shared/games.css">
+  <link rel="stylesheet" href="shared/album.css">
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
 </head>
-<body>
-  <main class="relative z-10 mx-auto max-w-5xl px-4 pb-12">
-    <!-- Cabeçalho com a aquarela do Saint Jardin -->
-    <header class="text-center pt-2">
-      <img src="assets/photos/aquarela-sm.jpg" alt="" class="mx-auto w-full max-w-md opacity-90 -mb-12 aquarela-fade" onerror="this.remove()">
-      <img src="../assets/monograma-iniciais.png" alt="" class="relative mx-auto w-20" onerror="this.remove()">
-      <h1 class="title text-6xl mt-1">Fla & Seiji</h1>
-      <div class="badge badge-secondary badge-lg font-bold mt-2" id="event-name"></div>
-      <p class="font-serif italic opacity-70 mt-2 text-sm" id="event-when"></p>
-    </header>
+<body class="album-body">
+  <div class="book-wrap"><div id="book"></div></div>
+  <p class="book-hint hand" id="hint">arraste a ponta da página ou toque nas laterais para folhear ›</p>
 
-    <!-- Mural de fotos -->
-    <div class="carousel carousel-center w-full gap-4 py-6 px-2" id="photos" aria-label="Nossas fotos"></div>
-
-    <div class="mx-auto max-w-lg flex flex-col gap-4">
-      <!-- Ainda sem nome -->
-      <section id="join" class="card bg-base-100 card-soft hidden">
-        <div class="card-body p-5">
-          <h2 class="card-title font-serif" id="join-title">Quem é você? 💌</h2>
-          <p class="text-sm opacity-70 -mt-1">Digite seu nome para jogar. Ele fica salvo só neste celular.</p>
-          <form id="join-form" class="join w-full mt-1">
-            <input id="name" class="input input-bordered join-item w-full" autocomplete="name" placeholder="Seu nome" maxlength="40" required>
-            <button class="btn btn-primary join-item" type="submit">Entrar</button>
-          </form>
-        </div>
-      </section>
-
-      <!-- Já entrou -->
-      <section id="me" class="stats bg-base-100 card-soft hidden">
-        <div class="stat py-3">
-          <div class="stat-title">Olá,</div>
-          <div class="stat-value font-serif text-2xl truncate" id="hello"></div>
-          <div class="stat-desc"><button id="rename" class="link link-primary">trocar nome</button></div>
-        </div>
-        <div class="stat py-3 place-items-center">
-          <div class="stat-title">Seu código</div>
-          <div class="stat-value"><span id="pid" class="badge badge-primary badge-lg font-mono tracking-widest text-xl p-4"></span></div>
-          <div class="stat-desc">mostre aos noivos</div>
-        </div>
-      </section>
-
-      <ul class="steps w-full text-xs font-bold">
-        <li class="step step-primary">Escolha um jogo</li>
-        <li class="step step-primary">Acompanhe o telão</li>
-        <li class="step step-primary">Mostre seu código</li>
-      </ul>
-    </div>
-
-    <div class="flex justify-center my-6">
-      <div class="join" id="filters" role="tablist" aria-label="Filtrar jogos">
-        <button class="btn btn-sm join-item btn-neutral" data-f="all">Todos</button>
-        <button class="btn btn-sm join-item" data-f="telao">📺 Com o telão</button>
-        <button class="btn btn-sm join-item" data-f="livre">⏱ No seu ritmo</button>
+  <!-- folha solta: o jogo aberto -->
+  <div class="sheet-overlay" id="sheet" hidden>
+    <article class="loose-sheet">
+      <div class="flex justify-between items-center mb-2 gap-2">
+        <button class="btn btn-ghost btn-sm hand text-lg" id="sheet-close">‹ voltar ao álbum</button>
+        <span class="badge badge-primary font-mono tracking-wide truncate" id="sheet-id"></span>
       </div>
+      <div id="sheet-title" class="my-3"></div>
+      <div id="sheet-root"></div>
+    </article>
+  </div>
+
+  <!-- foto ampliada -->
+  <dialog class="modal lightbox" id="lightbox">
+    <div class="modal-box">
+      <form method="dialog"><button class="block w-full" style="transform:rotate(-1.5deg)">
+        <img id="lb-img" alt=""><div class="cap" id="lb-cap"></div>
+      </button></form>
     </div>
+    <form method="dialog" class="modal-backdrop"><button>fechar</button></form>
+  </dialog>
 
-    <section class="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))]" id="catalog"></section>
-
-    <p class="text-center text-xs opacity-60 mt-8">
-      Tudo fica salvo neste aparelho. Não use aba anônima nem troque de celular durante a festa 💕
-    </p>
-  </main>
+  <!-- nome do convidado -->
+  <dialog class="modal" id="who">
+    <div class="modal-box bg-transparent shadow-none p-2 overflow-visible">
+      <form id="who-form" class="ticket" style="transform:rotate(-1.5deg)">
+        <p class="typewriter text-sm opacity-70" id="who-kicker">Este álbum pertence a…</p>
+        <input id="who-name" class="input input-bordered w-full hand text-3xl h-14 mt-2" autocomplete="name" placeholder="seu nome" maxlength="40" required>
+        <p class="text-xs opacity-60 mt-2">Fica salvo só neste celular. Não use aba anônima 💕</p>
+        <div class="flex justify-end gap-2 mt-3">
+          <button type="button" class="btn btn-ghost btn-sm" id="who-cancel">depois</button>
+          <button class="btn btn-primary btn-sm" type="submit">Colar no álbum ✂️</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
 
   <script type="module">
-    import { getPlayer, createPlayer, renamePlayer, store, h, $, $$ } from './shared/core.js';
-    import { CATALOG, QUIZ, TIMELINE, EVENT, GALLERY } from './shared/data.js';
+    import { getPlayer, createPlayer, renamePlayer, store, $, $$, sfx } from './shared/core.js';
+    import { CATALOG, QUIZ, TIMELINE, EVENT, photo as ph } from './shared/data.js';
+    import { photo, ransom, stick, note, scribble, tornPath } from './shared/album.js';
     import { ambient } from './shared/p5fx.js';
 
-    const params = new URLSearchParams(location.search);
-    let next = params.get('next');
-    let filter = 'all';
-
-    $('#event-name').textContent = EVENT.name;
-    $('#event-when').textContent = EVENT.wedding;
-
-    // polaroides (carrossel DaisyUI)
-    $('#photos').replaceChildren(...GALLERY.map((g, i) => h('div', { class: 'carousel-item' },
-      h('figure', {
-        class: 'bg-white p-2 pb-1 rounded shadow-lg',
-        style: { transform: `rotate(${(i % 2 ? 1 : -1) * (1.5 + (i % 3))}deg)` },
-      },
-        h('img', { src: g.url, alt: g.cap, loading: 'lazy', class: 'w-36 h-36 object-cover rounded-sm' }),
-        h('figcaption', { class: 'font-script text-2xl text-center text-[#8f3555] leading-tight' }, g.cap)))));
-
-    // Progresso de cada jogo, lido do localStorage deste celular
+    // ------------------------------------------------------------------ progresso
     function progress(id, p) {
       if (!p) return null;
       switch (id) {
-        case 'bingo': {
-          const n = store.get('bingo-marks:' + p.id, []).length;
-          return n ? { text: `${n} marcado${n > 1 ? 's' : ''} na cartela` } : null;
-        }
+        case 'bingo': { const n = store.get('bingo-marks:' + p.id, []).length; return n ? { text: `${n} marcado${n > 1 ? 's' : ''}` } : null; }
         case 'quiz': {
-          const s = store.get('quiz:' + p.id);
-          if (!s) return null;
+          const s = store.get('quiz:' + p.id); if (!s) return null;
           const n = Object.keys(s.answers).length;
-          if (s.unlocked) {
-            const score = QUIZ.reduce((a, q, i) => a + (s.answers[i] === q.answer ? 1 : 0), 0);
-            return { text: `Nota: ${score}/${QUIZ.length}`, done: true };
-          }
-          return n ? { text: `${n}/${QUIZ.length} respondidas`, done: n === QUIZ.length } : null;
+          if (s.unlocked) return { text: `nota ${QUIZ.reduce((a, q, i) => a + (s.answers[i] === q.answer ? 1 : 0), 0)}/${QUIZ.length}`, done: true };
+          return n ? { text: `${n}/${QUIZ.length}<br>respondidas` } : null;
         }
-        case 'flaouseiji': {
-          const n = store.get('paddle-pts:' + p.id, 0);
-          return n ? { text: `Placar: ${n}` } : null;
-        }
+        case 'flaouseiji': { const n = store.get('paddle-pts:' + p.id, 0); return n ? { text: `placar<br>${n}` } : null; }
         case 'stop': {
           const s = store.get('stop:' + p.id);
-          if (!s || !s.rounds.length) return s?.current ? { text: `Rodada ${s.current.letter} em andamento` } : null;
-          const pts = s.rounds.reduce((a, r) => a + r.points, 0);
-          return { text: `${s.rounds.length} rodada${s.rounds.length > 1 ? 's' : ''} · ${pts} pts` };
+          if (!s || !s.rounds.length) return s?.current ? { text: `rodada<br>${s.current.letter}` } : null;
+          return { text: `${s.rounds.reduce((a, r) => a + r.points, 0)}<br>pontos` };
         }
         case 'linha': {
           const s = store.get('linha:' + p.id);
           if (!s?.startedAt) return null;
-          if (!s.finishedAt) return { text: 'Em andamento…' };
-          const c = s.order.filter((v, i) => v === i).length;
-          const secs = Math.round((s.finishedAt - s.startedAt) / 1000);
-          return { text: `${c}/${TIMELINE.length} em ${secs}s`, done: true };
+          if (!s.finishedAt) return { text: 'em<br>andamento' };
+          return { text: `${s.order.filter((v, i) => v === i).length}/${TIMELINE.length} certas`, done: true };
         }
       }
       return null;
     }
 
-    function guard(game) {
-      return (e) => { if (!getPlayer()) { e.preventDefault(); askName(game); } };
+    // ------------------------------------------------------------------ páginas
+    const SHORT = { bingo: 'BINGO', quiz: 'QUIZ', flaouseiji: 'FLA OU SEIJI?', stop: 'STOP!', linha: 'LINHA DO TEMPO' };
+    const EXTRA = {
+      bingo: [{ src: ph('trip-prague2'), cap: 'Praga', x: 62, y: 13, w: 34, r: 7 }],
+      quiz: [{ src: ph('together-7'), cap: 'quem sabe mais?', x: 61, y: 12, w: 35, r: 6 }],
+      flaouseiji: [{ src: ph('fla-4'), kind: 'circle', cap: 'Fla', x: 66, y: 12, w: 28, r: -4 }, { src: ph('seiji-2'), kind: 'circle', cap: 'Seiji', x: 70, y: 29, w: 26, r: 5 }],
+      stop: [{ src: ph('trip-titlis'), cap: 'Titlis', x: 61, y: 13, w: 35, r: 8 }],
+      linha: [{ src: ph('trip-lucerne'), cap: 'Lucerna', x: 61, y: 12, w: 35, r: 7 }],
+    };
+    const pageNo = (n) => `<div class="absolute bottom-[1.6%] w-full text-center typewriter opacity-50" style="font-size:2.8cqw">— ${n} —</div>`;
+    const page = (inner, cls = '', hard = false) => `<div class="page ${cls}" ${hard ? 'data-density="hard"' : ''}><div class="page-inner">${inner}</div></div>`;
+
+    function stampFor(g, p) {
+      const pr = progress(g.id, p);
+      const cls = pr?.done ? 'done' : pr ? '' : 'idle';
+      const txt = pr?.done ? `✓ feito<br>${pr.text}` : pr ? pr.text : `${g.mode === 'telao' ? 'com o<br>telão' : 'no seu<br>ritmo'}<br>${g.time}`;
+      return `<div class="stamp ${cls}" data-stamp="${g.id}">${txt}</div>`;
     }
 
-    function renderCatalog() {
-      const p = getPlayer();
-      const games = CATALOG.filter((g) => filter === 'all' || g.mode === filter);
-      $('#catalog').replaceChildren(...games.map((g, i) => {
-        const prog = progress(g.id, p);
-        return h('article', { class: 'card bg-base-100 card-soft overflow-hidden gcard', style: { animationDelay: `${i * 70}ms` } },
-          h('a', { class: 'gcover', href: g.href, style: { backgroundImage: `url(${g.cover})` }, onclick: guard(g), 'aria-label': g.title },
-            h('div', { class: 'absolute right-2 top-2 z-10 flex gap-1' },
-              prog?.done ? h('span', { class: 'badge badge-secondary font-bold' }, '✓ feito') : null,
-              h('span', { class: 'badge font-bold border-0 ' + (g.mode === 'telao' ? 'badge-primary' : 'badge-accent') }, g.mode === 'telao' ? '📺 telão' : '⏱ livre'),
-              h('span', { class: 'badge bg-base-100 font-bold border-0' }, g.time)),
-            h('div', { class: 'gemoji' }, g.emoji)),
-          h('div', { class: 'card-body p-4 pt-8 gap-2' },
-            h('h3', { class: 'card-title font-serif text-xl' }, g.title),
-            h('p', { class: 'text-sm opacity-75 flex-none' }, g.blurb),
-            h('details', { class: 'collapse collapse-arrow bg-base-200 rounded-xl' },
-              h('summary', { class: 'collapse-title min-h-0 py-2 text-sm font-bold text-primary' }, 'Como jogar'),
-              h('div', { class: 'collapse-content' },
-                h('ul', { class: 'steps steps-vertical text-xs' }, ...g.how.map((s) => h('li', { class: 'step step-primary text-left' }, s))))),
-            h('div', { class: 'card-actions items-center justify-between mt-auto pt-1' },
-              h('span', { class: 'text-sm font-bold ' + (prog ? 'text-primary' : 'opacity-60') }, prog ? prog.text : 'Ainda não jogou'),
-              h('a', { class: 'btn btn-primary btn-sm', href: g.href, onclick: guard(g) },
-                prog?.done ? 'Ver resultado ›' : prog ? 'Continuar ›' : 'Jogar ›'))));
-      }));
+    function gamePage(g, i, p) {
+      return page(`
+        <div class="absolute left-[3%] top-[3%] w-[58%]">${ransom(SHORT[g.id], { cls: 'sm' })}</div>
+        ${photo({ src: g.cover, x: 5, y: 18, w: 57, r: -3, kind: 'zigzag', ratio: 0.75, tape: 'top', cap: g.title, d: 0.05 })}
+        ${EXTRA[g.id].map((e, k) => photo({ kind: 'polaroid', tape: e.kind ? null : 'top', ...e, z: 2, d: 0.2 + k * 0.12 })).join('')}
+        ${stick(`<div class="font-serif font-bold leading-tight" style="font-size:5.2cqw">${g.emoji} ${g.title}</div>
+                 <div class="hand mt-[1cqw]" style="font-size:4.5cqw;line-height:1.1">${g.blurb}</div>`, { x: 6, y: 48, w: 88, d: 0.3 })}
+        ${note(`<b>Como jogar</b><ol>${g.how.map((s) => `<li>${s}</li>`).join('')}</ol>`, { x: 4, y: 64, w: 56, r: -2, d: 0.4 }, ['', 'pink', 'blue'][i % 3])}
+        ${stick(stampFor(g, p), { x: 65, y: 63, w: 29, r: 12, d: 0.5 })}
+        ${stick(`<button class="tab-btn" data-open="${g.id}">abrir o jogo ›</button>`, { x: 59, y: 86, r: -2, d: 0.55, z: 5 })}
+        ${pageNo(5 + i)}`);
     }
 
-    function renderMe() {
-      const p = getPlayer();
-      $('#join').classList.toggle('hidden', !!p);
-      $('#me').classList.toggle('hidden', !p);
-      if (p) { $('#hello').textContent = p.name; $('#pid').textContent = p.id; }
+    // Mapa: cidades em % da imagem; fotinhas em % da página
+    const CITIES = [
+      { n: 'Lisboa', x: 6, y: 80, img: 'trip-lisbon', px: 0, py: 61, r: -8 },
+      { n: 'Barcelona', x: 27, y: 76, img: 'trip-barcelona', px: 23, py: 69, r: 5 },
+      { n: 'Lucerna', x: 36, y: 64, img: 'trip-lucerne2', px: 74, py: 45, r: 8 },
+      { n: 'Munique', x: 41, y: 61 },
+      { n: 'Praga', x: 45, y: 57, img: 'trip-prague', px: 73, py: 9, r: 6 },
+      { n: 'Veneza', x: 41.5, y: 68.5, img: 'trip-venice', px: 48, py: 68, r: -4 },
+      { n: 'Londres', x: 24, y: 53, img: 'trip-england', px: 1, py: 11, r: -6 },
+    ];
+    function mapPage() {
+      const route = ['Lisboa', 'Barcelona', 'Lucerna', 'Munique', 'Praga', 'Veneza'].map((n) => CITIES.find((c) => c.n === n));
+      return page(`
+        <div class="absolute top-[3%] w-full">${ransom('A MESMA ROTA', { cls: 'sm' })}</div>
+        <div class="stick cut" style="left:4%;top:18%;width:92%;--r:-1deg;--d:.05s">
+          <span class="shape" style="padding:0;clip-path:${tornPath('mapa', 1.1, 20)}">
+            <img src="${ph('europe-map')}" alt="Mapa da Europa" style="aspect-ratio:560/456" draggable="false">
+          </span>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full" style="z-index:3">
+            <polyline points="${route.map((c) => `${c.x},${c.y}`).join(' ')}" fill="none" stroke="#8f3555" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" style="stroke-width:2px"/>
+          </svg>
+          ${CITIES.map((c) => `<span class="pin" style="left:${c.x}%;top:${c.y}%"></span>`).join('')}
+        </div>
+        ${CITIES.filter((c) => c.img).map((c, k) => photo({ src: ph(c.img), cap: c.n, x: c.px, y: c.py, w: 25, r: c.r, z: 4, d: 0.25 + k * 0.08 })).join('')}
+        ${scribble('São Paulo ↔ Lisboa: 7.950 km.<br>Vencemos a distância! ✈️', { x: 6, y: 89, w: 88, r: -1.5, d: 0.8 }, 4.4)}
+        ${pageNo(2)}`);
     }
 
-    function askName(game) {
-      next = game ? game.href : next;
-      $('#join-title').textContent = game ? `Antes de jogar ${game.title}… quem é você? 💌` : 'Quem é você? 💌';
-      $('#join').classList.remove('hidden');
-      $('#me').classList.add('hidden');
-      $('#join').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(() => $('#name').focus({ preventScroll: true }), 250);
+    function buildPages(p) {
+      const html = [];
+      // 0 · capa dura
+      html.push(page(`
+        <div class="absolute inset-[3.5%] border-[.5cqw] border-double" style="border-color:var(--gold)"></div>
+        <div class="absolute top-[7%] w-full text-center font-script foil" style="font-size:14cqw;line-height:1">Nosso Álbum</div>
+        <div class="cover-frame" style="left:17%;top:21%;width:66%;height:45%;background-image:url(${ph('marriage-2')})"></div>
+        <div class="absolute top-[70%] w-full text-center font-serif font-bold foil" style="font-size:8cqw">Fla &amp; Seiji</div>
+        <div class="absolute top-[80%] w-full text-center typewriter foil" style="font-size:3.4cqw;letter-spacing:.12em">${EVENT.name.toUpperCase()}</div>
+        <div class="absolute top-[86%] w-full text-center font-serif italic foil" style="font-size:3.4cqw">rumo a 05 · 12 · 2026</div>`, 'cover', true));
+      // 1 · guarda: dono do álbum
+      html.push(page(`
+        ${stick(`<div class="ticket text-center">
+            <div class="typewriter opacity-70" style="font-size:3.4cqw">Este álbum pertence a</div>
+            <div class="hand font-bold text-[#6b2d45] truncate" style="font-size:10cqw;line-height:1.1" data-owner-name>${p ? p.name : '· · · · ·'}</div>
+            <div class="flex items-center justify-center gap-[2cqw]">
+              <span class="badge badge-primary font-mono tracking-widest" data-owner-id style="font-size:3.6cqw;height:auto;padding:.8cqw 2cqw">${p ? p.id : '?????'}</span>
+              <button class="link-btn" data-action="rename">${p ? 'trocar nome' : 'escrever meu nome'}</button>
+            </div></div>`, { x: 8, y: 7, w: 84, r: -2, d: 0.05 })}
+        ${note(`<b>Como funciona</b><ol><li>Folheie o álbum</li><li>Escolha um jogo e toque em “abrir”</li><li>Acompanhe o telão</li><li>Mostre seu código aos noivos 🏆</li></ol>`, { x: 5, y: 37, w: 50, r: -4, d: 0.2 })}
+        ${photo({ src: ph('together-3'), kind: 'heart', x: 54, y: 36, w: 42, ratio: 0.92, r: 6, cap: 'nós dois', d: 0.3 })}
+        ${photo({ src: ph('marriage-1'), cap: 'de gôndola', x: 7, y: 66, w: 42, r: -7, tape: 'top', d: 0.4 })}
+        ${photo({ src: ph('fla-2'), kind: 'zigzag', x: 54, y: 66, w: 38, ratio: 1.15, r: 5, cap: 'Veneza', d: 0.5 })}`, 'endpaper'));
+      // 2 · mapa
+      html.push(mapPage());
+      // 3 · colagem
+      html.push(page(`
+        <div class="absolute top-[2.5%] left-[30%] w-[40%]" style="transform:rotate(-3deg)">${ransom('NÓS', { cls: 'sm' })}</div>
+        ${photo({ src: ph('together-2'), cap: 'primeiras selfies', x: 3, y: 10, w: 46, r: -6, tape: 'top', d: 0.05 })}
+        ${photo({ src: ph('together-4'), kind: 'zigzag', x: 51, y: 8, w: 45, ratio: 0.8, r: 5, cap: 'selfie', d: 0.15 })}
+        ${photo({ src: ph('marriage-ring'), kind: 'heart', x: 33, y: 37, w: 36, ratio: 0.92, r: -3, cap: 'sim!', z: 3, d: 0.25 })}
+        ${photo({ src: ph('fla-3'), kind: 'torn', x: 2, y: 45, w: 33, ratio: 1.3, r: 4, tape: 'corners', cap: 'Fla', d: 0.35 })}
+        ${photo({ src: ph('together-5'), kind: 'circle', x: 67, y: 39, w: 31, cap: 'nós', d: 0.45 })}
+        ${scribble('↑ o sim!', { x: 37, y: 60, r: -6, z: 6, d: 0.5 }, 5.4)}
+        ${photo({ src: ph('together-8'), cap: 'em casa', x: 52, y: 61, w: 44, r: 7, tape: 'top', d: 0.55 })}
+        ${photo({ src: ph('trip-lisbon-2'), kind: 'raw', x: 5, y: 71, w: 44, ratio: 0.72, r: -5, cap: 'Portugal', d: 0.65 })}
+        ${stick(`<img src="../assets/postmark.svg" alt="" style="width:100%">`, { x: 36, y: 88, w: 22, r: -10, d: 0.75 })}
+        ${pageNo(3)}`));
+      // 4 · sumário
+      html.push(page(`
+        <div class="absolute top-[4%] w-full">${ransom('JOGOS')}</div>
+        ${scribble('escolha um e o álbum vira até ele ↓', { x: 10, y: 15, w: 80, r: -1.5, d: 0.1 }, 4.6)}
+        ${CATALOG.map((g, k) => stick(`<button class="strip" data-goto="${g.id}" style="clip-path:polygon(0 4%,100% 0,99% 100%,1% 96%)">
+            <span class="em">${g.emoji}</span><span class="flex flex-col"><span class="t">${g.title}</span>
+            <span class="m">${g.mode === 'telao' ? '📺 com o telão' : '⏱ no seu ritmo'} · ${g.time} · pág. ${5 + k}</span></span></button>`,
+          { x: 6 + (k % 2) * 3, y: 23 + k * 12, w: 85, r: k % 2 ? 1.5 : -1.5, d: 0.15 + k * 0.08 }, 'cut')).join('')}
+        ${photo({ src: ph('fla-5'), kind: 'circle', x: 5, y: 84, w: 19, r: -6, cap: 'Fla', d: 0.6 })}
+        ${photo({ src: ph('seiji-1'), kind: 'circle', x: 76, y: 84, w: 19, r: 6, cap: 'Seiji', d: 0.65 })}
+        ${scribble('boa sorte! 🍀', { x: 35, y: 88, r: -3, d: 0.7 }, 5.5)}
+        ${pageNo(4)}`));
+      // 5..9 · jogos
+      CATALOG.forEach((g, i) => html.push(gamePage(g, i, p)));
+      // 10 · colagem final
+      html.push(page(`
+        ${photo({ src: ph('trip-titlis2'), cap: 'lá no alto', x: 4, y: 5, w: 48, r: -5, tape: 'top', d: 0.05 })}
+        ${photo({ src: ph('trip-munich'), kind: 'zigzag', x: 54, y: 4, w: 42, ratio: 1.1, r: 6, cap: 'Munique', d: 0.15 })}
+        ${photo({ src: ph('cover'), kind: 'raw', x: 32, y: 33, w: 36, ratio: 1.35, r: -2, cap: 'Veneza', z: 3, d: 0.25 })}
+        ${photo({ src: ph('trip-lucerne2'), kind: 'torn', x: 2, y: 45, w: 38, r: 4, tape: 'corners', cap: 'Lucerna', d: 0.35 })}
+        ${photo({ src: ph('trip-titlis'), kind: 'heart', x: 63, y: 42, w: 35, ratio: 0.92, cap: 'neve!', d: 0.45 })}
+        ${photo({ src: ph('together-6'), cap: 'pra sempre', x: 50, y: 63, w: 44, r: -6, tape: 'top', d: 0.55 })}
+        ${scribble('Nos vemos no<br>Saint Jardin! 💒', { x: 5, y: 79, w: 46, r: -4, d: 0.7 }, 6.2)}
+        ${pageNo(10)}`));
+      // 11 · contracapa
+      html.push(page(`
+        <div class="absolute inset-[3.5%] border-[.5cqw] border-double" style="border-color:var(--gold)"></div>
+        <div class="cover-frame" style="left:14%;top:12%;width:72%;height:38%;border-radius:2cqw;background-color:#fbf6ec;background-image:url(${ph('aquarela-sm')})"></div>
+        <div class="absolute top-[56%] w-full text-center font-script foil" style="font-size:12cqw;line-height:1">Até o sim</div>
+        <div class="absolute top-[70%] w-full text-center font-serif font-bold foil" style="font-size:7cqw">05 · 12 · 2026</div>
+        <div class="absolute top-[80%] w-full text-center typewriter foil" style="font-size:3.2cqw;letter-spacing:.1em">SAINT JARDIN · ARAÇOIABA DA SERRA</div>`, 'cover', true));
+      return html.join('');
     }
 
-    $('#join-form').addEventListener('submit', (e) => {
+    // ------------------------------------------------------------------ livro
+    const book = $('#book');
+    book.innerHTML = buildPages(getPlayer());
+    const pages = $$('.page');
+
+    const pf = new St.PageFlip(book, {
+      width: 420, height: 620, size: 'stretch',
+      minWidth: 260, maxWidth: 560, minHeight: 384, maxHeight: 828,
+      showCover: true, usePortrait: true, mobileScrollSupport: true,
+      maxShadowOpacity: 0.35, flippingTime: 850, swipeDistance: 25,
+    });
+    pf.loadFromHTML(pages);
+
+    function paste() {
+      const i = pf.getCurrentPageIndex();
+      const vis = pf.getOrientation() === 'landscape' ? [i, i + 1] : [i];
+      vis.forEach((k) => pages[k]?.classList.add('pasted'));
+    }
+    pf.on('flip', () => { paste(); sfx.tick(); $('#hint').style.opacity = 0.45; });
+    pf.on('changeOrientation', paste);
+    paste();
+
+    const gameIndex = (id) => 5 + CATALOG.findIndex((g) => g.id === id);
+    const isVisible = (idx) => {
+      const i = pf.getCurrentPageIndex();
+      return i === idx || (pf.getOrientation() === 'landscape' && i + 1 === idx);
+    };
+
+    // ------------------------------------------------------------------ nome
+    let afterName = null;
+    function askName(then) {
+      afterName = then || null;
+      $('#who-name').value = getPlayer()?.name || '';
+      $('#who-kicker').textContent = then ? 'Antes de jogar… este álbum pertence a' : 'Este álbum pertence a…';
+      $('#who').showModal();
+      setTimeout(() => $('#who-name').focus(), 50);
+    }
+    $('#who-cancel').addEventListener('click', () => { afterName = null; $('#who').close(); });
+    $('#who-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = $('#name').value.trim();
+      const name = $('#who-name').value.trim();
       if (!name) return;
-      if (getPlayer()) renamePlayer(name); else createPlayer(name);
-      if (next && /^[a-z]+\.html$/.test(next)) { location.href = next; return; }
-      renderMe(); renderCatalog();
+      getPlayer() ? renamePlayer(name) : createPlayer(name);
+      $('#who').close();
+      refreshOwner(); sfx.pop();
+      const then = afterName; afterName = null;
+      then?.();
+    });
+    function refreshOwner() {
+      const p = getPlayer();
+      $$('[data-owner-name]').forEach((e) => { e.textContent = p ? p.name : '· · · · ·'; });
+      $$('[data-owner-id]').forEach((e) => { e.textContent = p ? p.id : '?????'; });
+      $$('[data-action="rename"]').forEach((e) => { e.textContent = p ? 'trocar nome' : 'escrever meu nome'; });
+      refreshStamps();
+    }
+    function refreshStamps() {
+      const p = getPlayer();
+      CATALOG.forEach((g) => $$(`[data-stamp="${g.id}"]`).forEach((el) => { el.outerHTML = stampFor(g, p); }));
+    }
+
+    // ------------------------------------------------------------------ folha solta (jogo)
+    let cleanup = null, openId = null;
+    async function openGame(id) {
+      if (!CATALOG.some((x) => x.id === id)) return;
+      const p = getPlayer();
+      if (!p) { askName(() => openGame(id)); return; }
+      openId = id;
+      $('#sheet-title').innerHTML = ransom(SHORT[id]);
+      $('#sheet-id').textContent = `${p.name} · ${p.id}`;
+      $('#sheet').hidden = false;
+      $('#sheet').scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+      if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+      const mod = await import(`./games/${id}.js`);
+      if (openId !== id) return;
+      cleanup = mod.mount($('#sheet-root'), p, { onChange: refreshStamps }) || null;
+      sfx.pop();
+    }
+    function closeGame({ fromHistory = false } = {}) {
+      if (!openId) return;
+      cleanup?.(); cleanup = null;
+      $('#sheet-root').replaceChildren();
+      $('#sheet').hidden = true;
+      document.body.style.overflow = '';
+      const idx = gameIndex(openId);
+      openId = null;
+      if (!fromHistory) history.pushState(null, '', location.pathname + location.search);
+      refreshStamps();
+      if (!isVisible(idx)) pf.turnToPage(idx);
+    }
+    $('#sheet-close').addEventListener('click', () => closeGame());
+    window.addEventListener('popstate', () => {
+      const id = location.hash.slice(1);
+      if (CATALOG.some((g) => g.id === id)) { if (openId !== id) { if (openId) closeGame({ fromHistory: true }); openGame(id); } }
+      else closeGame({ fromHistory: true });
+    });
+    window.addEventListener('keydown', (e) => {
+      if (document.querySelector('dialog[open]') || e.target.closest('input, textarea')) return;
+      if (e.key === 'Escape' && openId) closeGame();
+      if (!openId && e.key === 'ArrowRight') pf.flipNext();
+      if (!openId && e.key === 'ArrowLeft') pf.flipPrev();
     });
 
-    $('#rename').addEventListener('click', () => {
-      $('#name').value = getPlayer()?.name || '';
-      next = null;
-      askName(null);
+    // ------------------------------------------------------------------ cliques dentro do livro
+    book.addEventListener('click', (e) => {
+      const t = e.target.closest('button');
+      if (!t) return;
+      if (t.dataset.open) openGame(t.dataset.open);
+      else if (t.dataset.goto) pf.flip(gameIndex(t.dataset.goto));
+      else if (t.dataset.action === 'rename') askName(null);
+      else if (t.dataset.zoom) {
+        $('#lb-img').src = t.dataset.zoom;
+        $('#lb-cap').textContent = t.dataset.cap || '';
+        $('#lb-cap').hidden = !t.dataset.cap;
+        $('#lightbox').showModal(); sfx.pop();
+      }
     });
 
-    $$('#filters .btn').forEach((c) => c.addEventListener('click', () => {
-      filter = c.dataset.f;
-      $$('#filters .btn').forEach((x) => x.classList.toggle('btn-neutral', x === c));
-      renderCatalog();
-    }));
-
-    window.addEventListener('pageshow', () => { renderMe(); renderCatalog(); });
-
-    renderMe();
-    renderCatalog();
-    if (!getPlayer() && next) askName(CATALOG.find((g) => g.href === next));
-    ambient({ count: 16 });
+    // ------------------------------------------------------------------ início
+    const startId = location.hash.slice(1);
+    if (CATALOG.some((g) => g.id === startId)) {
+      pf.turnToPage(gameIndex(startId)); paste();
+      openGame(startId);
+    } else if (!getPlayer()) {
+      setTimeout(() => askName(null), 1200);
+    }
+    ambient({ count: 12 });
   </script>
 </body>
 </html>

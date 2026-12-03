@@ -1,108 +1,12 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="fla">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fbf6ef">
-  <title>Bingo · Fla & Seiji</title>
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="shared/tw.js"></script>
-  <link rel="stylesheet" href="shared/games.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jogos · Fla &amp; Seiji</title>
+  <!-- os jogos agora abrem dentro do álbum (index.html) -->
+  <meta http-equiv="refresh" content="0; url=./#bingo">
+  <script>location.replace('./#bingo');</script>
 </head>
-<body>
-  <main class="mx-auto max-w-lg px-4 pb-12 pt-3">
-    <div id="top"></div>
-    <h1 class="title text-5xl mt-2">Bingo da Nossa História</h1>
-    <p class="text-center font-serif italic opacity-70 mb-4">Quando um momento sair no telão, toque nele.</p>
-
-    <div class="card bg-base-100 card-soft">
-      <div class="card-body p-3">
-        <div class="grid grid-cols-5 gap-1.5 mb-1">
-          <span class="font-script text-4xl text-center text-[#8f3555]">B</span><span class="font-script text-4xl text-center text-[#8f3555]">I</span><span class="font-script text-4xl text-center text-[#8f3555]">N</span><span class="font-script text-4xl text-center text-[#8f3555]">G</span><span class="font-script text-4xl text-center text-[#8f3555]">O</span>
-        </div>
-        <div class="bingo-grid" id="grid"></div>
-      </div>
-    </div>
-
-    <div class="flex flex-col gap-3 mt-4">
-      <button id="call" class="btn btn-secondary btn-lg btn-block">🎉 BINGO!</button>
-      <button id="clear" class="btn btn-ghost btn-sm">Desmarcar tudo</button>
-    </div>
-    <p class="text-center text-xs opacity-60 mt-2">Cartela <b id="cid"></b> · ela é só sua e o telão consegue conferir.</p>
-  </main>
-
-  <dialog id="win" class="modal">
-    <div class="modal-box text-center">
-      <div class="font-script text-7xl text-[#8f3555] leading-none">Bingo!</div>
-      <div class="font-serif text-2xl font-bold mt-2" id="win-name"></div>
-      <p class="opacity-70 mt-1">Mostre este código para os noivos conferirem:</p>
-      <div class="badge badge-primary badge-lg font-mono tracking-[.3em] text-5xl h-auto py-4 px-6 my-4" id="win-id"></div>
-      <form method="dialog"><button class="btn btn-ghost btn-block">Voltar para a cartela</button></form>
-    </div>
-    <form method="dialog" class="modal-backdrop"><button>fechar</button></form>
-  </dialog>
-
-  <script type="module">
-    import { requirePlayer, topbar, store, h, $, sfx, vibrate, confetti } from './shared/core.js';
-    import { bingoCard, bingoWin, FREE, itemById } from './shared/logic.js';
-    import { BINGO_CENTER } from './shared/data.js';
-
-    const player = requirePlayer();
-    $('#top').append(topbar(player));
-    $('#cid').textContent = player.id;
-
-    const card = bingoCard(player.id);
-    const key = 'bingo-marks:' + player.id;
-    let marks = new Set(store.get(key, []));
-    const grid = $('#grid');
-
-    const isOn = (i) => card[i] === FREE || marks.has(i);
-
-    function render() {
-      grid.replaceChildren(...card.map((id, i) => {
-        const free = id === FREE;
-        const item = free ? BINGO_CENTER : itemById[id];
-        return h('button', {
-          class: 'cell' + (free ? ' free' : '') + (marks.has(i) ? ' marked' : ''),
-          'aria-pressed': String(isOn(i)),
-          onclick: free ? null : () => toggle(i),
-        }, h('span', { class: 'e' }, item.emoji), item.label);
-      }));
-      (bingoWin(isOn, 'linha') || []).forEach((i) => grid.children[i].classList.add('win'));
-    }
-
-    function toggle(i) {
-      const before = !!bingoWin(isOn, 'linha');
-      marks.has(i) ? marks.delete(i) : marks.add(i);
-      store.set(key, [...marks]);
-      sfx.pop(); vibrate(15);
-      render();
-      if (!before && bingoWin(isOn, 'linha')) { vibrate([60, 40, 60]); confetti(); }
-    }
-
-    $('#call').addEventListener('click', () => {
-      $('#win-name').textContent = player.name;
-      $('#win-id').textContent = player.id;
-      $('#win').showModal();
-      sfx.fanfare(); confetti({ big: true }); vibrate([100, 50, 100]);
-    });
-
-    let armed;
-    $('#clear').addEventListener('click', (e) => {
-      if (!marks.size) return;
-      const btn = e.currentTarget;
-      if (!armed) {
-        btn.textContent = 'Toque de novo para desmarcar tudo';
-        btn.classList.add('btn-error');
-        armed = setTimeout(() => { armed = null; btn.textContent = 'Desmarcar tudo'; btn.classList.remove('btn-error'); }, 3000);
-        return;
-      }
-      clearTimeout(armed); armed = null; btn.textContent = 'Desmarcar tudo'; btn.classList.remove('btn-error');
-      marks = new Set(); store.set(key, []); render();
-    });
-
-    render();
-  </script>
-</body>
+<body><a href="./#bingo">Abrir no álbum</a></body>
 </html>

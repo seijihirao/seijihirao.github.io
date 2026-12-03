@@ -4,7 +4,7 @@ Hub de jogos 100% estático: sem backend. Cada convidado digita o nome e recebe 
 código de 5 letras salvo no `localStorage` do celular. O telão (`/admin/`) recalcula
 tudo a partir desse código, então dá pra conferir vencedores sem servidor.
 
-- Convidados: `seiji.life/wedding/jogos/` — catálogo dos jogos (capas, como jogar, progresso de cada um). Edite em `CATALOG` (`shared/data.js`); capas em `assets/covers/` (640px)
+- Convidados: `seiji.life/wedding/jogos/` — **um álbum de recortes que vira as páginas** (página única). Cada jogo é uma página do álbum; “abrir o jogo” puxa uma folha solta com o jogo. Link direto: `./#bingo`, `./#quiz`, `./#flaouseiji`, `./#stop`, `./#linha` (os antigos `bingo.html` etc. redirecionam). Textos em `CATALOG` (`shared/data.js`); capas em `assets/covers/` (640px)
 - Telão: `seiji.life/wedding/jogos/admin/` (sem senha; o link não aparece para os convidados)
 
 Atalhos no telão: `F` tela cheia · `Esc` volta ao painel · `espaço` ação principal.
@@ -39,3 +39,9 @@ daquele computador, então recarregar a página não perde o sorteio.
 - **DaisyUI 4** + Tailwind (CDN) com o tema `fla` (`shared/games.css`, `shared/tw.js`) — mesmas fontes e cores do site do casamento.
 - **p5.js** (`shared/p5fx.js`): pétalas e corações no fundo, explosão de corações nas comemorações, mural de polaroides no QR gigante (`admin/entrar.html`) e a roleta de nomes.
 - **Fotos**: versões leves em `assets/photos/` (geradas de `wedding/assets` com `sips -Z 560`). O mural, os momentos do bingo (`BINGO_PHOTOS`), a revelação do Fla ou Seiji e a linha do tempo usam essas fotos — edite em `shared/data.js`.
+
+## Álbum (página dos convidados)
+
+- `index.html` monta as 12 páginas (capa dura, folha de guarda com o nome, mapa “A mesma rota”, colagem, sumário, 5 jogos, colagem final, contracapa) e usa **StPageFlip** (`page-flip`, MIT) para virar as páginas — duas por vez no computador, uma no celular.
+- Recortes em `shared/album.js` + `shared/album.css`: `photo({ src, x, y, w, r, kind, cap, tape })` com `kind` = `polaroid`, `zigzag` (tesoura de picotar), `torn` (rasgada com borda branca), `raw` (rasgada), `heart`, `circle`; `ransom()` faz títulos com letras de revista. Posições em % da página — para mexer na colagem é só trocar `x`, `y`, `w`, `r`.
+- Os jogos ficam em `games/*.js` (`mount(root, player)`), carregados só quando abertos.

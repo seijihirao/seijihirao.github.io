@@ -1,6 +1,6 @@
 /* Jogos do pré-casamento — Fla & Seiji
    UI = DaisyUI 4 (tema "fla" abaixo). Aqui só ficam as peças próprias dos jogos. */
-@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Nunito:wght@400;600;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Caveat:wght@500;700&family=Special+Elite&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Nunito:wght@400;600;800&display=swap');
 
 /* ---------- tema DaisyUI "fla" (rosa, dourado, sálvia, papel) ---------- */
 [data-theme="fla"] {
