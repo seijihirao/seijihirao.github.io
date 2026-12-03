@@ -1,18 +1,24 @@
 // Regras compartilhadas entre o celular e o telão.
 // Como não há servidor, o telão recalcula tudo a partir do código do convidado.
 import { rng, shuffle, hash, encodeBase, normalizeId, proofCode } from './core.js';
-import { BINGO_ITEMS, QUIZ } from './data.js';
+import { BINGO_ITEMS, BINGO_LETTERS, QUIZ } from './data.js';
 
 // ---------- bingo ----------
 
 export const FREE = '__free__';
 
 // A cartela sai do código do convidado: o telão gera exatamente a mesma.
+// Coluna B só tem palavras da letra B, e assim por diante (índice = linha * 5 + coluna).
 export function bingoCard(playerId) {
   const random = rng('bingo:' + normalizeId(playerId));
-  const ids = shuffle(BINGO_ITEMS.map((i) => i.id), random).slice(0, 24);
-  ids.splice(12, 0, FREE);
-  return ids;
+  const card = Array(25);
+  BINGO_LETTERS.forEach((letter, c) => {
+    const pool = shuffle(BINGO_ITEMS.filter((i) => i.col === letter).map((i) => i.id), random);
+    const rows = c === 2 ? [0, 1, 3, 4] : [0, 1, 2, 3, 4];
+    rows.forEach((r, k) => { card[r * 5 + c] = pool[k]; });
+  });
+  card[12] = FREE;
+  return card;
 }
 
 const LINES = (() => {

@@ -44,7 +44,7 @@ export const CATALOG = [
     id: 'bingo', href: 'bingo.html', emoji: '🎱', cover: 'assets/covers/bingo.jpg',
     title: 'Bingo da Nossa História', mode: 'telao', time: '~20 min',
     blurb: 'Uma palavra para cada coisa que a gente viveu junto — da Unicamp à gôndola em Veneza. O telão sorteia, você marca.',
-    how: ['Abra sua cartela antes do sorteio', 'Toque na palavra quando ela aparecer no telão', 'Fechou uma linha? Aperte BINGO e mostre seu código'],
+    how: ['Abra sua cartela antes do sorteio', 'Saiu “B · Unicamp”? Procure na coluna B e toque', 'Fechou uma linha? Aperte BINGO e mostre seu código'],
   },
   {
     id: 'quiz', href: 'quiz.html', emoji: '❓', cover: 'assets/covers/quiz.jpg',
@@ -75,43 +75,50 @@ export const CATALOG = [
 // ---------------------------------------------------------------------------
 // BINGO DA NOSSA HISTÓRIA
 // Uma palavra por casa: coisas que a gente fez. A frase (`story`) e a foto aparecem só no telão.
-// Cada cartela usa 24 destes itens (o centro é livre). Mantenha pelo menos 30.
+// Como no bingo de verdade, cada palavra é de uma letra (coluna): a cartela tem 5 de cada
+// (4 no N, por causa do centro livre). Mantenha pelo menos 5 por letra.
+export const BINGO_LETTERS = ['B', 'I', 'N', 'G', 'O'];
 // `id` nunca deve mudar depois que os convidados gerarem as cartelas.
 // ---------------------------------------------------------------------------
 export const BINGO_ITEMS = [
-  { id: 'unicamp', emoji: '🎓', label: 'Unicamp', story: '2016: entramos na Unicamp no mesmo ano… e nem nos conhecíamos.' },
-  { id: 'comissao', emoji: '📋', label: 'Comissão', story: 'Fim de 2019: a comissão de formatura juntou os dois.' },
-  { id: 'formatura', emoji: '🥂', label: 'Formatura', story: 'Organizamos juntos a nossa festa de formatura.' },
-  { id: 'aladdin', emoji: '🧞', label: 'Aladdin', story: 'Primeiro date: Aladdin no cinema.' },
-  { id: 'fora', emoji: '💔', label: 'Fora', story: 'No primeiro date: um beijo… e um fora.' },
-  { id: 'aranha', emoji: '🕷️', label: 'Homem-Aranha', story: 'Segundo date, já em São Paulo: Homem-Aranha. E nada aconteceu.' },
-  { id: 'sereia', emoji: '🧜‍♀️', label: 'Sereia', story: 'Terceiro date: A Pequena Sereia. “Flavinha, isso é um date?”' },
-  { id: 'metro', emoji: '🚇', label: 'Metrô', story: 'Depois do filme, a Fla roubou um beijo no metrô.' },
-  { id: 'namoro', emoji: '💑', label: 'Namoro', story: '17 de julho de 2023: começamos a namorar.' },
-  { id: 'lisboa', emoji: '✈️', label: 'Lisboa', story: 'Dois meses depois, ele se mudou para Lisboa.' },
-  { id: 'distancia', emoji: '🌍', label: 'Distância', story: 'Dois anos namorando a 7.950 km de distância.' },
-  { id: 'saudade', emoji: '🥺', label: 'Saudade', story: 'Dois anos de saudade. Vencemos a distância!' },
-  { id: 'volta', emoji: '🧳', label: 'Volta', story: 'Ele não aguentou e planejou a volta pro Brasil.' },
-  { id: 'gondola', emoji: '🛶', label: 'Gôndola', story: 'Passeio de gôndola em Veneza.' },
-  { id: 'rialto', emoji: '🌉', label: 'Rialto', story: 'A Ponte de Rialto, em Veneza.' },
-  { id: 'pedido', emoji: '💍', label: 'Pedido', story: 'O pedido nos canais de Veneza. E ela disse sim!' },
-  { id: 'namorados', emoji: '💘', label: 'Namorados', story: 'O pedido foi justo no Dia dos Namorados.' },
-  { id: 'casanova', emoji: '🎭', label: 'Casanova', story: 'Veneza inteira em festa pelos 300 anos de Casanova.' },
-  { id: 'barcelona', emoji: '⛪', label: 'Barcelona', story: 'A Sagrada Família — que ainda não ficou pronta.' },
-  { id: 'praga', emoji: '🏰', label: 'Praga', story: 'Praga vista lá de cima.' },
-  { id: 'lucerna', emoji: '💏', label: 'Lucerna', story: 'Um beijo na ponte de Lucerna.' },
-  { id: 'titlis', emoji: '🏔️', label: 'Titlis', story: 'Neve lá no alto do Titlis.' },
-  { id: 'munique', emoji: '🌳', label: 'Munique', story: 'Passeio pelos jardins de Munique.' },
-  { id: 'inglaterra', emoji: '💂', label: 'Inglaterra', story: 'A viagem para a Inglaterra.' },
-  { id: 'portugal', emoji: '🌅', label: 'Portugal', story: 'Passeios por Portugal.' },
-  { id: 'piquenique', emoji: '🧺', label: 'Piquenique', story: 'Piquenique na grama.' },
-  { id: 'jantar', emoji: '🍷', label: 'Jantar', story: 'Jantar a dois.' },
-  { id: 'selfies', emoji: '🤳', label: 'Selfies', story: 'Mil selfies juntos (e contando).' },
-  { id: 'aliancas', emoji: '🧝', label: 'Alianças', story: 'Escolhemos alianças inspiradas no universo élfico.' },
-  { id: 'aracoiaba', emoji: '🌿', label: 'Araçoiaba', story: 'Escolhemos o Saint Jardin, em Araçoiaba da Serra, para o sim.' },
-  { id: 'danca', emoji: '💃', label: 'Dança', story: 'Ensaiamos a primeira dança.' },
-  { id: 'jornal', emoji: '📰', label: 'Jornal', story: 'Fizemos o jornal do casamento: “O Diário do Sim”.' },
-  { id: 'passaporte', emoji: '🛂', label: 'Passaporte', story: 'Criamos o passaporte da festa — válido para sempre.' },
+  // B — o começo: Unicamp, comissão e os primeiros dates
+  { col: 'B', id: 'unicamp', emoji: '🎓', label: 'Unicamp', story: '2016: entramos na Unicamp no mesmo ano… e nem nos conhecíamos.' },
+  { col: 'B', id: 'comissao', emoji: '📋', label: 'Comissão', story: 'Fim de 2019: a comissão de formatura juntou os dois.' },
+  { col: 'B', id: 'formatura', emoji: '🥂', label: 'Formatura', story: 'Organizamos juntos a nossa festa de formatura.' },
+  { col: 'B', id: 'aladdin', emoji: '🧞', label: 'Aladdin', story: 'Primeiro date: Aladdin no cinema.' },
+  { col: 'B', id: 'fora', emoji: '💔', label: 'Fora', story: 'No primeiro date: um beijo… e um fora.' },
+  { col: 'B', id: 'aranha', emoji: '🕷️', label: 'Homem-Aranha', story: 'Segundo date, já em São Paulo: Homem-Aranha. E nada aconteceu.' },
+  { col: 'B', id: 'sereia', emoji: '🧜‍♀️', label: 'Sereia', story: 'Terceiro date: A Pequena Sereia. “Flavinha, isso é um date?”' },
+  // I — namoro, Lisboa e a distância
+  { col: 'I', id: 'metro', emoji: '🚇', label: 'Metrô', story: 'Depois do filme, a Fla roubou um beijo no metrô.' },
+  { col: 'I', id: 'namoro', emoji: '💑', label: 'Namoro', story: '17 de julho de 2023: começamos a namorar.' },
+  { col: 'I', id: 'lisboa', emoji: '✈️', label: 'Lisboa', story: 'Dois meses depois, ele se mudou para Lisboa.' },
+  { col: 'I', id: 'distancia', emoji: '🌍', label: 'Distância', story: 'Dois anos namorando a 7.950 km de distância.' },
+  { col: 'I', id: 'saudade', emoji: '🥺', label: 'Saudade', story: 'Dois anos de saudade. Vencemos a distância!' },
+  { col: 'I', id: 'volta', emoji: '🧳', label: 'Volta', story: 'Ele não aguentou e planejou a volta pro Brasil.' },
+  { col: 'I', id: 'selfies', emoji: '🤳', label: 'Selfies', story: 'Mil selfies juntos (e contando).' },
+  // N — Veneza e o pedido
+  { col: 'N', id: 'gondola', emoji: '🛶', label: 'Gôndola', story: 'Passeio de gôndola em Veneza.' },
+  { col: 'N', id: 'rialto', emoji: '🌉', label: 'Rialto', story: 'A Ponte de Rialto, em Veneza.' },
+  { col: 'N', id: 'pedido', emoji: '💍', label: 'Pedido', story: 'O pedido nos canais de Veneza. E ela disse sim!' },
+  { col: 'N', id: 'namorados', emoji: '💘', label: 'Namorados', story: 'O pedido foi justo no Dia dos Namorados.' },
+  { col: 'N', id: 'casanova', emoji: '🎭', label: 'Casanova', story: 'Veneza inteira em festa pelos 300 anos de Casanova.' },
+  // G — as viagens
+  { col: 'G', id: 'barcelona', emoji: '⛪', label: 'Barcelona', story: 'A Sagrada Família — que ainda não ficou pronta.' },
+  { col: 'G', id: 'praga', emoji: '🏰', label: 'Praga', story: 'Praga vista lá de cima.' },
+  { col: 'G', id: 'lucerna', emoji: '💏', label: 'Lucerna', story: 'Um beijo na ponte de Lucerna.' },
+  { col: 'G', id: 'titlis', emoji: '🏔️', label: 'Titlis', story: 'Neve lá no alto do Titlis.' },
+  { col: 'G', id: 'munique', emoji: '🌳', label: 'Munique', story: 'Passeio pelos jardins de Munique.' },
+  { col: 'G', id: 'inglaterra', emoji: '💂', label: 'Inglaterra', story: 'A viagem para a Inglaterra.' },
+  { col: 'G', id: 'portugal', emoji: '🌅', label: 'Portugal', story: 'Passeios por Portugal.' },
+  // O — rumo ao casamento
+  { col: 'O', id: 'piquenique', emoji: '🧺', label: 'Piquenique', story: 'Piquenique na grama.' },
+  { col: 'O', id: 'jantar', emoji: '🍷', label: 'Jantar', story: 'Jantar a dois.' },
+  { col: 'O', id: 'aliancas', emoji: '🧝', label: 'Alianças', story: 'Escolhemos alianças inspiradas no universo élfico.' },
+  { col: 'O', id: 'aracoiaba', emoji: '🌿', label: 'Araçoiaba', story: 'Escolhemos o Saint Jardin, em Araçoiaba da Serra, para o sim.' },
+  { col: 'O', id: 'danca', emoji: '💃', label: 'Dança', story: 'Ensaiamos a primeira dança.' },
+  { col: 'O', id: 'jornal', emoji: '📰', label: 'Jornal', story: 'Fizemos o jornal do casamento: “O Diário do Sim”.' },
+  { col: 'O', id: 'passaporte', emoji: '🛂', label: 'Passaporte', story: 'Criamos o passaporte da festa — válido para sempre.' },
 ];
 
 export const BINGO_CENTER = { emoji: '💞', label: 'Fla & Seiji' };

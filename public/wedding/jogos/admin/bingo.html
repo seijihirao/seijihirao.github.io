@@ -45,7 +45,7 @@
 
   <script type="module">
     import { store, h, $, sfx, sleep, confetti, onKey, normalizeId } from '../shared/core.js';
-    import { BINGO_ITEMS, BINGO_CENTER, BINGO_PHOTOS, photo } from '../shared/data.js';
+    import { BINGO_ITEMS, BINGO_CENTER, BINGO_PHOTOS, BINGO_LETTERS, photo } from '../shared/data.js';
     import { bingoCard, bingoWin, BINGO_MODES, FREE, itemById } from '../shared/logic.js';
     import { screenSetup, modal, gameQr } from './screen.js';
 
@@ -65,7 +65,7 @@
       const ph = caption && item.id && BINGO_PHOTOS[item.id];
       $('#reel-item').replaceChildren(
         ph ? h('div', { class: 'pol' }, h('img', { src: photo(ph), alt: '' })) : h('div', { class: 'e' }, item.emoji),
-        h('div', { class: 'l' }, ph ? h('span', { class: 'le' }, item.emoji) : null, item.label),
+        h('div', { class: 'l' }, item.col ? h('span', { class: 'ball' }, item.col) : null, item.label),
         caption ? h('div', { class: 's' }, caption) : null);
       $('#reel').classList.toggle('has-photo', !!ph);
       if (ph) $('#reel-photo').style.backgroundImage = `url(${photo(ph)})`;
@@ -75,9 +75,16 @@
       $('#mode').textContent = BINGO_MODES[state.mode].label;
       $('#count').textContent = `${state.drawn.length} de ${BINGO_ITEMS.length} sorteados`;
       const last = state.drawn[state.drawn.length - 1];
-      $('#board').replaceChildren(...BINGO_ITEMS.map((it) => h('div', {
-        class: 't' + (state.drawn.includes(it.id) ? ' on' : '') + (it.id === last ? ' last' : ''),
-      }, h('span', { class: 'e' }, it.emoji), it.label)));
+      // Quadro em colunas B-I-N-G-O, como a cartela
+      const rows = Math.max(...BINGO_LETTERS.map((l) => BINGO_ITEMS.filter((i) => i.col === l).length));
+      $('#board').style.gridTemplateRows = `auto repeat(${rows}, 1fr)`;
+      $('#board').replaceChildren(...BINGO_LETTERS.flatMap((l, c) => [
+        h('div', { class: 'bl', style: { gridColumn: c + 1, gridRow: 1 } }, l),
+        ...BINGO_ITEMS.filter((i) => i.col === l).map((it, r) => h('div', {
+          class: 't' + (state.drawn.includes(it.id) ? ' on' : '') + (it.id === last ? ' last' : ''),
+          style: { gridColumn: c + 1, gridRow: r + 2 },
+        }, h('span', { class: 'e' }, it.emoji), it.label)),
+      ]));
       $('#last-label').textContent = state.drawn.length ? `#${state.drawn.length}` : '';
       $('#last-label').classList.toggle('hidden', !state.drawn.length);
     }
