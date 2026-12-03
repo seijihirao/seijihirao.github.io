@@ -24,6 +24,10 @@ body.album-body {
   width: min(96vw, calc((100svh - 64px) * 1.355), 1120px);
   padding-top: 12px;
 }
+/* celular em pé: uma página por vez, cabendo na altura da tela */
+@media (max-width: 700px) {
+  .book-wrap { width: min(96vw, calc((100svh - 60px) * .677)); padding-top: max(8px, env(safe-area-inset-top)); }
+}
 .book-hint { position: relative; z-index: 2; text-align: center; color: #5b4330; font-size: 1.25rem; margin: 6px 0 14px; }
 
 /* ---------- páginas ---------- */

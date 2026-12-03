@@ -16,7 +16,7 @@
 </head>
 <body class="album-body">
   <div class="book-wrap"><div id="book"></div></div>
-  <p class="book-hint hand" id="hint">arraste a ponta da página ou toque nas laterais para folhear ›</p>
+  <p class="book-hint hand" id="hint">‹ deslize para virar a página ›</p>
 
   <!-- folha solta: o jogo aberto -->
   <div class="sheet-overlay" id="sheet" hidden>
@@ -59,7 +59,6 @@
     import { getPlayer, createPlayer, renamePlayer, store, $, $$, sfx } from './shared/core.js';
     import { CATALOG, QUIZ, TIMELINE, EVENT, photo as ph } from './shared/data.js';
     import { photo, ransom, stick, note, scribble, tornPath } from './shared/album.js';
-    import { ambient } from './shared/p5fx.js';
 
     // ------------------------------------------------------------------ progresso
     function progress(id, p) {
@@ -224,6 +223,7 @@
     const book = $('#book');
     book.innerHTML = buildPages(getPlayer());
     const pages = $$('.page');
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#hint').textContent = 'clique na lateral ou arraste a ponta da página para folhear ›';
 
     const pf = new St.PageFlip(book, {
       width: 420, height: 620, size: 'stretch',
@@ -346,7 +346,6 @@
     } else if (!getPlayer()) {
       setTimeout(() => askName(null), 1200);
     }
-    ambient({ count: 12 });
   </script>
 </body>
 </html>
